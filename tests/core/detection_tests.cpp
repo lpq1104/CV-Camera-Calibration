@@ -1,0 +1,68 @@
+#include "CalibrationContracts.hpp"
+#include <opencv2/imgproc.hpp>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+void require(bool ok, const char* message) { if (!ok) throw std::runtime_error(message); }
+int main() {
+    try {
+        auto engine = camcalib::makeCalibrationEngine();
+        camcalib::CalibrationConfig config;
+        // 在内存中生成 10×7 方格，对应 9×6 内角点，测试不依赖下载照片。
+        cv::Mat board(360,480,CV_8UC1,cv::Scalar(255));
+        for (int r=0;r<7;++r) for(int c=0;c<10;++c)
+            if ((r+c)%2==0) cv::rectangle(board, {40+c*40,40+r*40,40,40}, cv::Scalar(0), cv::FILLED);
+        const auto original=board.clone();
+        for (auto model : {camcalib::LensModel::Pinhole,camcalib::LensModel::Fisheye}) {
+            config.model=model;
+            for (bool color : {false,true}) {
+                cv::Mat image;
+                if(color) cv::cvtColor(board,image,cv::COLOR_GRAY2BGR); else image=board;
+                auto result=engine->detect("fixture",image,config);
+                require(std::holds_alternative<camcalib::DetectionResult>(result),"synthetic board failed");
+                const auto& d=std::get<camcalib::DetectionResult>(result);
+                require(d.imageId=="fixture" && d.imageSize==board.size() && d.corners.size()==54,"metadata/count");
+                // 对称棋盘格允许相差 180° 的合法点序，不能按像素 x/y 强行排序。
+                for(std::size_t i=0;i<d.corners.size();++i) {
+                    const auto p=d.corners[i];
+                    const cv::Point2f forward(79.5f+40*(i%9),79.5f+40*(i/9));
+                    const std::size_t j=53-i;
+                    const cv::Point2f reverse(79.5f+40*(j%9),79.5f+40*(j/9));
+                    const bool reversed=d.corners.front().x>300;
+                    require(cv::norm(p-(reversed?reverse:forward))<0.2,"coordinate/order mismatch");
+                }
+            }
+        }
+        require(cv::norm(board,original,cv::NORM_INF)==0,"input modified");
+        // ROI 行跨度大于其宽度，用于检查非连续图像输入是否被正确处理。
+        cv::Mat padded(400,520,CV_8UC1,cv::Scalar(255));
+        board.copyTo(padded(cv::Rect(20,20,480,360)));
+        require(std::holds_alternative<camcalib::DetectionResult>(engine->detect("roi",padded(cv::Rect(20,20,480,360)),config)),"noncontiguous ROI");
+        // 失败也须返回可定位到图片的错误码和说明，不能只返回空点集。
+        auto fail=[&](const cv::Mat& image, camcalib::ErrorCode code) {
+            const auto result=engine->detect("bad",image,config);
+            require(std::holds_alternative<camcalib::OperationError>(result),"expected error");
+            const auto& e=std::get<camcalib::OperationError>(result);
+            require(e.code==code && e.imageId==std::optional<std::string>("bad") && !e.message.empty(),"error metadata");
+        };
+        fail({},camcalib::ErrorCode::InvalidImage);
+        fail(cv::Mat(50,50,CV_16UC1),camcalib::ErrorCode::InvalidImage);
+        fail(cv::Mat(50,50,CV_8UC4),camcalib::ErrorCode::InvalidImage);
+        fail(cv::Mat(360,480,CV_8UC1,cv::Scalar(255)),camcalib::ErrorCode::CornersNotFound);
+        auto occluded=board.clone(); occluded(cv::Rect(150,40,180,280)).setTo(255);
+        fail(occluded,camcalib::ErrorCode::CornersNotFound);
+        config.innerCols=2; fail(board,camcalib::ErrorCode::InvalidConfig);
+        config.innerCols=0; fail(board,camcalib::ErrorCode::InvalidConfig);
+        config.innerCols=std::numeric_limits<int>::max(); fail(board,camcalib::ErrorCode::InvalidConfig);
+        config.innerCols=9;config.innerRows=-1; fail(board,camcalib::ErrorCode::InvalidConfig);
+        config.innerRows=6;config.model=static_cast<camcalib::LensModel>(99);fail(board,camcalib::ErrorCode::InvalidConfig);
+        config.model=camcalib::LensModel::Pinhole;
+        require(std::holds_alternative<camcalib::OperationError>(engine->detect("",board,config)),"empty id accepted");
+        // 检测不使用物理边长和求解器参数：尚未确认尺寸也应允许先检测。
+        config.squareSize=std::numeric_limits<double>::quiet_NaN();config.solver.maxIterations=0;
+        require(std::holds_alternative<camcalib::DetectionResult>(engine->detect("unknown-size",board,config)),"solver-only validation leaked into detection");
+        std::cout<<"PASS: BGR/gray, both models, coordinates/order, ROI, input immutability, invalid inputs and missing/occluded board\n";
+        return 0;
+    } catch(const std::exception& e) {std::cerr<<e.what()<<'\n';return 1;}
+}

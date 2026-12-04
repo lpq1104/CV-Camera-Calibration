@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-30",
+  "cmake": "3.28.6",
+  "opencv": "4.10.0",
+  "generator": "Visual Studio 17 2022",
+  "architecture": "x64",
+  "configuration": "Release",
+  "compiler": "MSVC 19.43.34808",
+  "sdk": "10.0.22621.0",
+  "crt": "/MD",
+  "downloads": [
+    {
+      "name": "cmake-3.28.6-windows-x86_64.zip",
+      "url": "https://github.com/Kitware/CMake/releases/download/v3.28.6/cmake-3.28.6-windows-x86_64.zip",
+      "bytes": 45149675,
+      "sha256": "a8f2e684ead94a64fd3517a38857a5b3f7f8d68d15c49ca1143d18797eaf9cac"
+    },
+    {
+      "name": "opencv-4.10.0.zip",
+      "url": "https://codeload.github.com/opencv/opencv/zip/refs/tags/4.10.0",
+      "bytes": 99854285,
+      "sha256": "3810bca2b1d1c572912df0ac3888126341f3762dfd28e91068c805fb656d0e51"
+    }
+  ]
+}

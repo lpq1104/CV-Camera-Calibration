@@ -1,0 +1,500 @@
+{
+  "repository": "https://github.com/csLinZhang/CVBook",
+  "source_ref": "main",
+  "downloaded_at_utc": "2026-11-29T06:14:37Z",
+  "note": "Branch main is mutable; SHA-256 identifies the downloaded bytes. License not confirmed.",
+  "files": [
+    {
+      "file": "fisheye/1.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/1.jpg",
+      "bytes": 172178,
+      "sha256": "1b0c63b8f4ab2d566a32a428ed227cbff01e61b68d9398a5204c378197482d8d"
+    },
+    {
+      "file": "fisheye/10.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/10.jpg",
+      "bytes": 209148,
+      "sha256": "28da9202fa0de5540f54082329bb30dabd3ed2b384ed7f015aff087fd4a2b20b"
+    },
+    {
+      "file": "fisheye/11.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/11.jpg",
+      "bytes": 214233,
+      "sha256": "965cd3f383ba676b3d6fbcd89b262b89903eda5db93230ac1bfa910f624a75d3"
+    },
+    {
+      "file": "fisheye/12.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/12.jpg",
+      "bytes": 221023,
+      "sha256": "49ad65a5700f45fc8ab8ebb27c75e3df28db6fb6dfe0b4ba9249dbd59f9065b6"
+    },
+    {
+      "file": "fisheye/14.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/14.jpg",
+      "bytes": 227902,
+      "sha256": "c3b2286cf57e66e62a2c152304feeb2cd91365b7047c545e47d69c09c32e24bc"
+    },
+    {
+      "file": "fisheye/15.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/15.jpg",
+      "bytes": 228446,
+      "sha256": "86fb7cfe2b01b6a8ad9e3f3d512a05885d7aabbabb90f44d7fd679108c24befb"
+    },
+    {
+      "file": "fisheye/16.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/16.jpg",
+      "bytes": 211796,
+      "sha256": "c621e77f22bbd0fed54d1fde85ae4fdad1a44a2c844948c262eebffa5e54e4d8"
+    },
+    {
+      "file": "fisheye/17.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/17.jpg",
+      "bytes": 206820,
+      "sha256": "75bab54fa27df7518b42082215b850bf310a2984254609671fa24910a8c6df16"
+    },
+    {
+      "file": "fisheye/18.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/18.jpg",
+      "bytes": 211681,
+      "sha256": "de4f8edc52a13fa2a1ab1e1afc3f5b27203831fd4b234d9a717499b4de11bbdb"
+    },
+    {
+      "file": "fisheye/19.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/19.jpg",
+      "bytes": 190846,
+      "sha256": "47aef7a0d76c4301ee339904f8b0f3214ca3bec4e06f71940a4f828cada50bc8"
+    },
+    {
+      "file": "fisheye/2.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/2.jpg",
+      "bytes": 210806,
+      "sha256": "e31e819d5784633745681be1515a68cb327895a3740928a76d52824dbd83882e"
+    },
+    {
+      "file": "fisheye/20.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/20.jpg",
+      "bytes": 201697,
+      "sha256": "0a72ef4bfee92f0882dd1605346e6d9d8bc07ba92871603a2debf00c3b5637ba"
+    },
+    {
+      "file": "fisheye/3.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/3.jpg",
+      "bytes": 210491,
+      "sha256": "1d639d9cd2dc3d3be662e79ccedc1496cccc6acd012ff61cf33d95d3d4fede56"
+    },
+    {
+      "file": "fisheye/4.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/4.jpg",
+      "bytes": 219591,
+      "sha256": "483dccfe0947037727d4313abe40130bcf036c39eb2b5aa97d3b43be92299749"
+    },
+    {
+      "file": "fisheye/5.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/5.jpg",
+      "bytes": 218497,
+      "sha256": "8103515a04807e8da5248da968d1caf85d4a2bfa7cd74232241c0609546f3c60"
+    },
+    {
+      "file": "fisheye/6.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/6.jpg",
+      "bytes": 208828,
+      "sha256": "247de9ef801d0cd63609323d847a32dd98d1c6c87e7700799717ae45025834f9"
+    },
+    {
+      "file": "fisheye/7.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/7.jpg",
+      "bytes": 211497,
+      "sha256": "1fa7b525618167f881faf283e2d8360c4710c99f89cf4db00873bd26c6a36f99"
+    },
+    {
+      "file": "fisheye/8.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/8.jpg",
+      "bytes": 210674,
+      "sha256": "0cdf063b926f58a0a88543854f7b73afc14a8e8df56ecd850432be773211761a"
+    },
+    {
+      "file": "fisheye/9.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/fisheyeCameraCalib/data/imgs/9.jpg",
+      "bytes": 217067,
+      "sha256": "4809852ec658ba47fc43521212242d8dda964c47d9adab3bdd278868906dd9cc"
+    },
+    {
+      "file": "normal/0.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/0.jpg",
+      "bytes": 76727,
+      "sha256": "ad25d85d533f3fcbd3a9e2bbc841e7e13d2a29cdc3bfbf908cff1b876a947774"
+    },
+    {
+      "file": "normal/104.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/104.jpg",
+      "bytes": 85844,
+      "sha256": "1d0b0bca2948aea9c2411891d1ff95251cee873259feaea1b756ddc47d71e7dc"
+    },
+    {
+      "file": "normal/105.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/105.jpg",
+      "bytes": 79747,
+      "sha256": "94d680751aec7cb2f4285b4ac439ad90c0da5f0ecbd69f366e5584e3a6436dec"
+    },
+    {
+      "file": "normal/108.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/108.jpg",
+      "bytes": 87488,
+      "sha256": "c5e3c4a9b3227c2eef10a8c2216bbe5e07e9cd7cdc488d9721e4025f6b29cc7c"
+    },
+    {
+      "file": "normal/110.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/110.jpg",
+      "bytes": 86786,
+      "sha256": "bce195466ed00863d994f3411e9b0ff83f0bc1ca3e7493a60850cbe7cde31ceb"
+    },
+    {
+      "file": "normal/119.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/119.jpg",
+      "bytes": 89380,
+      "sha256": "a84a017dfbe00be91d5a9903cb2f78a5d0a3142cd83b862913408e982ca3e9ef"
+    },
+    {
+      "file": "normal/12.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/12.jpg",
+      "bytes": 80590,
+      "sha256": "c775b46ab8815c595804ce1cab603849a5d9b50b858d39f63cc895330788cb82"
+    },
+    {
+      "file": "normal/13.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/13.jpg",
+      "bytes": 78113,
+      "sha256": "ae773789e6856f5784541ce2fd48756d40772fe446d4fcdd445cee1915a3dcf0"
+    },
+    {
+      "file": "normal/16.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/16.jpg",
+      "bytes": 88923,
+      "sha256": "9a1edbc971b3d6ff4de4021e2936a31275a1389e179564c245706c222882903d"
+    },
+    {
+      "file": "normal/17.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/17.jpg",
+      "bytes": 90382,
+      "sha256": "ec8e4e167fcfd44e83a4487172b4c94b08767bc70a48f895f33aaba93d99e70f"
+    },
+    {
+      "file": "normal/19.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/19.jpg",
+      "bytes": 86216,
+      "sha256": "858452486e262f8ad765b3620d5c77ee51ef990be1f90cc7c9d47846b8175f57"
+    },
+    {
+      "file": "normal/2.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/2.jpg",
+      "bytes": 78074,
+      "sha256": "cb8104f36577ad2c735f94505e6a65d9fe802783a6e579562d0ab803beb04241"
+    },
+    {
+      "file": "normal/20.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/20.jpg",
+      "bytes": 84360,
+      "sha256": "7e911200d9e3c7dfc4fd902c686dc00f580b3cd1ad4391f561b98f843e7e302d"
+    },
+    {
+      "file": "normal/24.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/24.jpg",
+      "bytes": 82510,
+      "sha256": "c4eb1409a93e6f2eb6718988c0b2c3f24684d2a106e1ad84fa71eb4a6338218a"
+    },
+    {
+      "file": "normal/26.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/26.jpg",
+      "bytes": 92161,
+      "sha256": "b56043166c7a6fb18c38ecc4261b220acd2f7a3391a9bb9566db2030bce72e67"
+    },
+    {
+      "file": "normal/28.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/28.jpg",
+      "bytes": 91905,
+      "sha256": "f2989e8cac9334e06a0d2958a2319926e0c78eddfee5c2e567117b5e78c677d0"
+    },
+    {
+      "file": "normal/29.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/29.jpg",
+      "bytes": 91032,
+      "sha256": "e4bddba7a8ddd6593b704c028b987022207e7a5350a9bc551923157e66e70433"
+    },
+    {
+      "file": "normal/30.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/30.jpg",
+      "bytes": 90389,
+      "sha256": "7772e55c370c2af33b8767aa935c4d53905df85f838a6b82ed6ea6d9292b9164"
+    },
+    {
+      "file": "normal/32.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/32.jpg",
+      "bytes": 84550,
+      "sha256": "0dcaef9c644aa3e6b6f989ad00378ebee1445df0ce3b6236dad2f7443b986e20"
+    },
+    {
+      "file": "normal/34.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/34.jpg",
+      "bytes": 92000,
+      "sha256": "6e450c068e0ebada68f56c54695b6e9692d6cc5fd5b9ca71999d4de39d03df54"
+    },
+    {
+      "file": "normal/36.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/36.jpg",
+      "bytes": 80290,
+      "sha256": "c20bf6c6e217b04addf4ca9b1a0dcbeb1651f3af75cd01f8d57ef5246638aa30"
+    },
+    {
+      "file": "normal/39.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/39.jpg",
+      "bytes": 80856,
+      "sha256": "5342c36d676cc29448ba0f8c75221ec7ebc51cbbb9ebe4a8448570939698eb7e"
+    },
+    {
+      "file": "normal/4.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/4.jpg",
+      "bytes": 90617,
+      "sha256": "3f548e76f0affd776b498e4942c5ab9d11a205955aca41c106c4e888ff105002"
+    },
+    {
+      "file": "normal/42.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/42.jpg",
+      "bytes": 77934,
+      "sha256": "ec4d50c6ca6c3cdcaecdf14b35f73987c52a76c56cd8ce2c3f2e922bda80492c"
+    },
+    {
+      "file": "normal/44.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/44.jpg",
+      "bytes": 99634,
+      "sha256": "f5ba36d62507074ed98b0c3207bd4844267ec5fd6b1f8469c11e3aa858abf263"
+    },
+    {
+      "file": "normal/59.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/59.jpg",
+      "bytes": 81337,
+      "sha256": "999f2623aa1ca36830fb774f89611b48285f90541a12847a20f2ec81e64d11bb"
+    },
+    {
+      "file": "normal/6.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/6.jpg",
+      "bytes": 98435,
+      "sha256": "96288b8561e690dabdebe2e86cf92407c0b0c2fb8404f3df86795e6cec1fb62a"
+    },
+    {
+      "file": "normal/60.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/60.jpg",
+      "bytes": 81040,
+      "sha256": "50f3a38392993425aa987dcbd343bba78fab3336629688aee7f4e73794eeb569"
+    },
+    {
+      "file": "normal/62.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/62.jpg",
+      "bytes": 81343,
+      "sha256": "6a1dc96737310bef0dc5650d53361127040890cca1379d1eaf4d4f7ef31fcf82"
+    },
+    {
+      "file": "normal/65.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/65.jpg",
+      "bytes": 80232,
+      "sha256": "adde6d3685d9e4866e154e2a06b45816ae5efde532a50a05dc5c08824a80ff86"
+    },
+    {
+      "file": "normal/66.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/66.jpg",
+      "bytes": 86620,
+      "sha256": "fd7df2a4ef1032aa1a0d4d2c88c371bc0be8680052b16a31059f39393c7ed6f9"
+    },
+    {
+      "file": "normal/69.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/69.jpg",
+      "bytes": 93592,
+      "sha256": "77048a51115c66df191d86c1ccb1863baae038330b53965f76deb79b4e30ee36"
+    },
+    {
+      "file": "normal/70.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/70.jpg",
+      "bytes": 97596,
+      "sha256": "f3206d480c18f1065aa33e3507e252409e479e95063a425f84b0882b01130b61"
+    },
+    {
+      "file": "normal/73.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/73.jpg",
+      "bytes": 79246,
+      "sha256": "53fb1186353c7cf390218b01db905ae9e3db8c84ffe9189f588d9fe045064aaf"
+    },
+    {
+      "file": "normal/74.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/74.jpg",
+      "bytes": 76771,
+      "sha256": "139d5f7a10b5d5706fb1bf4f51cc77f97a8fbec64ae8ed7b265bf65aeee44717"
+    },
+    {
+      "file": "normal/77.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/77.jpg",
+      "bytes": 82919,
+      "sha256": "8ce55f3d01989e43f780da23ef33807806c512798e0cee0cf253a25f9da53192"
+    },
+    {
+      "file": "normal/79.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/79.jpg",
+      "bytes": 79938,
+      "sha256": "a98bf4db5a56fc016a195e9f9802a0f175a8fc12457985e827048bd5ea42f8b1"
+    },
+    {
+      "file": "normal/8.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/8.jpg",
+      "bytes": 95788,
+      "sha256": "40fc6461ec418db16bb36052ab3a333f41e47396a7b281d69a5f44e9970c6769"
+    },
+    {
+      "file": "normal/80.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/80.jpg",
+      "bytes": 79575,
+      "sha256": "4f8a6b53cc48a017b37cb6196725499f7bec76f1683c46b2b7603b6e45e640ad"
+    },
+    {
+      "file": "normal/82.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/82.jpg",
+      "bytes": 78934,
+      "sha256": "a0b2c30ea3e0595b3565fc8adc01dc3da90a201ea7d42d5a60fcc861b7ac863a"
+    },
+    {
+      "file": "normal/86.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/86.jpg",
+      "bytes": 85047,
+      "sha256": "1aa8f76b21557de5d36b89763cc881c456e24181e98ef1714aa0a50fd4a15a85"
+    },
+    {
+      "file": "normal/88.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/88.jpg",
+      "bytes": 86363,
+      "sha256": "11794b819372bb3e4b5110db941bb81be54d30c6aa5fd575d7012efe3e3a2467"
+    },
+    {
+      "file": "normal/89.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/89.jpg",
+      "bytes": 84878,
+      "sha256": "ef43da1ed752ef27b7433f65ebe2ca030532e4e9d131eae7f27622e406f431a9"
+    },
+    {
+      "file": "normal/9.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/9.jpg",
+      "bytes": 94527,
+      "sha256": "3ad37e4a9341d712dae8aaf893935406360312ed7508eaac45dc7a513052836c"
+    },
+    {
+      "file": "normal/92.jpg",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/monoCalib/data/92.jpg",
+      "bytes": 83163,
+      "sha256": "9ba0d088cab579fbeca4fa48fe8d984e603268bda1fbddbf4e882414ee3306bf"
+    },
+    {
+      "file": "supplementary/Image10.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image10.png",
+      "bytes": 434759,
+      "sha256": "ba1c175d3ff20dd279a6b341396d081346fb4698d1c4f312920e787340763c74"
+    },
+    {
+      "file": "supplementary/Image11.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image11.png",
+      "bytes": 436916,
+      "sha256": "ea97a6e24f184105df7bcfe07afe822d6a77e26f7479114b78afe2a8a41ff326"
+    },
+    {
+      "file": "supplementary/Image12.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image12.png",
+      "bytes": 438628,
+      "sha256": "29890411a747f0eabf209b7f637d0900a95daf4f22936f040c8e73f08d5a873b"
+    },
+    {
+      "file": "supplementary/Image13.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image13.png",
+      "bytes": 454758,
+      "sha256": "c8167ffd68a49df827544c4575a8a37fec8eb83059614228fc6bab63d70e492d"
+    },
+    {
+      "file": "supplementary/Image14.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image14.png",
+      "bytes": 456305,
+      "sha256": "de87a6ad092dea55247bed6b5072b3d5f7117eac00b2fef1d8dfca8a92bc65c9"
+    },
+    {
+      "file": "supplementary/Image15.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image15.png",
+      "bytes": 438092,
+      "sha256": "56f1794ab881d28a0c31b831d5a3a2b83d3bee0a12a9844ceef3ecd87e08cf3f"
+    },
+    {
+      "file": "supplementary/Image16.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image16.png",
+      "bytes": 441476,
+      "sha256": "4a53bd10bb49b00f7561c446a7baa7f40a2df414af66d0eb3fdad0647626ba55"
+    },
+    {
+      "file": "supplementary/Image17.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image17.png",
+      "bytes": 440653,
+      "sha256": "e27478f1038d8a18412268d552c13d9654c43d65045f553d973f07058132c503"
+    },
+    {
+      "file": "supplementary/Image18.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image18.png",
+      "bytes": 435738,
+      "sha256": "cfca0e88cdc47c2e468845f3c381329f3985c43222c538c10933584972d02a9d"
+    },
+    {
+      "file": "supplementary/Image19.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image19.png",
+      "bytes": 422530,
+      "sha256": "ceb8e2ca46562a5b9082eaf8133ef0ff0bff7d2b0593a264d16c0eb1eff985be"
+    },
+    {
+      "file": "supplementary/Image2.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image2.png",
+      "bytes": 454909,
+      "sha256": "230a6b26e11c3da648313ce484c04e383fea7ddd9f9885bc69da754f1abb6bb8"
+    },
+    {
+      "file": "supplementary/Image20.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image20.png",
+      "bytes": 462984,
+      "sha256": "bfe3c0f7fc566d41a0063702d8c45d6396d28c1015977aa6c80a351ee3d4c503"
+    },
+    {
+      "file": "supplementary/Image4.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image4.png",
+      "bytes": 416792,
+      "sha256": "5dc67a1a517e0df2668ce45e366e8c0bf49ee7506408ab2cd059b4fa23829bad"
+    },
+    {
+      "file": "supplementary/Image5.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image5.png",
+      "bytes": 412363,
+      "sha256": "c7255b0da86d3415ebe5a461267faa1e56c9077f114b2e5f3407a55ebcdeb82f"
+    },
+    {
+      "file": "supplementary/Image6.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image6.png",
+      "bytes": 421642,
+      "sha256": "16585ca4bdcd9ec8e957c2d8d8a8610cfee44c44c7be359d10661b932a03ce5b"
+    },
+    {
+      "file": "supplementary/Image7.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image7.png",
+      "bytes": 448587,
+      "sha256": "49537e404a10c3edd1480887b00748123cccb1ad82ef2dce9e9d71dc4613f4d4"
+    },
+    {
+      "file": "supplementary/Image8.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image8.png",
+      "bytes": 441582,
+      "sha256": "833aa88e1fe36c89106191c0e3278d5876bd969ae3229b886c36841b05ac67fa"
+    },
+    {
+      "file": "supplementary/Image9.png",
+      "source_url": "https://raw.githubusercontent.com/csLinZhang/CVBook/main/chapter-10-imaging%20model%20and%20intrinsics%20calibration/cameraCalibratorImgs/Image9.png",
+      "bytes": 421883,
+      "sha256": "39fa99525d0b61bc26a15ee5495334696d189341d8aea1195014c24c9d5fc99f"
+    }
+  ]
+}

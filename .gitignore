@@ -1,0 +1,12 @@
+# Local dependencies, build products, and personal settings
+.local/
+build/
+CMakeUserPresets.json
+*.user
+__pycache__/
+# Downloaded upstream images: keep acquisition scripts and provenance in Git.
+data/cvbook/**/*.jpg
+data/cvbook/**/*.png
+*.part
+*.log
+.vs/
