@@ -10,7 +10,7 @@ C++17 / OpenCV 4.10.0 / Qt Widgets 6.8.3 相机标定课程项目，目标平台
 
 - 全体：[岗位分工](相机标定-分工与对接文档.md)、[环境与对接契约](docs/开发环境与ABC接口对接-v1.md)。
 - A/B/C：[A 算法交接、剩余任务与 CLI 用法](docs/A算法交接.md)。核心算法已实现，A 的真实实验、模拟结果和联调等交付尚未全部完成；根 CMake 仍由 C 整合。
-- B：使用 `src/contracts/ControllerContract.hpp`，通过 C 请求检测，不直接操作算法和文件。
+- B：[Qt 模拟界面的构建与运行](src/ui/README.md)。界面通过 `src/contracts/ControllerContract.hpp` 接收数据和发起请求。
 - 环境：[Windows 配置记录](docs/A开发环境配置记录-2026-11-30.md)。
 
 ## 目录与提交范围
