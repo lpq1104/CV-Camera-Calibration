@@ -1,0 +1,3 @@
+add_library(calibration_app ProjectModel.cpp CalibrationController.cpp)
+target_include_directories(calibration_app PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(calibration_app PUBLIC calibration_controller_contract calibration_core)

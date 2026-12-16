@@ -1,0 +1,6 @@
+find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Core)
+if(NOT TARGET calibration_controller_contract)
+    add_library(calibration_controller_contract ControllerContract.hpp)
+    set_target_properties(calibration_controller_contract PROPERTIES AUTOMOC ON)
+    target_link_libraries(calibration_controller_contract PUBLIC calibration_contracts Qt6::Core)
+endif()

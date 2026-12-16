@@ -248,7 +248,7 @@ void MainWindow::showSnapshot(SnapshotPtr snapshot)
 {
     const bool revised = snapshot_ && snapshot && snapshot_->inputRevision != snapshot->inputRevision;
     snapshot_ = std::move(snapshot);
-    if (revised || !snapshot_) {
+    if (revised || !snapshot_ || snapshot_->state != AppState::ResultValid) {
         detection_.reset();
         showResult({});
     }
