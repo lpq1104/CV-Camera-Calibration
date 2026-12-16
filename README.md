@@ -2,14 +2,37 @@
 
 C++17 / OpenCV 4.10.0 / Qt Widgets 6.8.3 相机标定课程项目，目标平台 Windows + Ubuntu。
 
-当前可用：A 的正式棋盘格角点检测、普通/鱼眼标定求解、重投影和去畸变、检测及完整标定 CLI 和自动测试。桌面 UI、控制器和项目存储仍在开发，不能将公共接口声明当作功能已完成。
+当前可用：正式棋盘格角点检测、普通/鱼眼求解、重投影和去畸变 CLI；根 CMake、正式桌面入口、项目模型和控制器基础。正式窗口可导入/移除图片、预览、修改参与选择和切换模型；后台算法、完整参数编辑、存储和导出仍待接入。
+
+2026-12-16 单人推进版：实现范围和剩余任务见 [统一工程与状态管理交接](docs/统一工程与状态管理交接.md)、[后续工作清单](docs/后续工作清单.md)。早期 A/B/C 交接文档是历史记录，当前进度以这两个入口为准。
+
+## 整个项目一条命令构建运行
+
+本机已安装项目专用 MSVC/OpenCV/Qt 依赖时，从根目录执行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1
+# 只编译并运行测试，不打开窗口：
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1 -BuildOnly -Test
+```
+
+正式程序为 build/project/Release/camera_calibration.exe，模拟演示为同目录 camera_calibration_ui_demo.exe。正式程序不加载模拟结果。界面“文件”菜单提供图片导入、移除和参与选择。
+
+其他平台通用构建入口（需自行提供固定版本依赖，Ubuntu 尚未实测）：
+
+```bash
+cmake -S . -B build/project -DOpenCV_DIR=/path/to/opencv -DCMAKE_PREFIX_PATH=/path/to/qt -DBUILD_TESTING=ON
+cmake --build build/project --parallel 4
+ctest --test-dir build/project --output-on-failure
+# 只构建无 Qt 算法：添加 -DCAMCALIB_BUILD_DESKTOP=OFF
+```
 
 ## 组员入口
 
 **B/C 拉取后先读：[拉取、模拟数据与后续分工](docs/BC拉取与继续开发.md)。** 本次是 A 核心与联调准备版，不是完整桌面发布。
 
 - 全体：[岗位分工](相机标定-分工与对接文档.md)、[环境与对接契约](docs/开发环境与ABC接口对接-v1.md)。
-- A/B/C：[A 算法交接、剩余任务与 CLI 用法](docs/A算法交接.md)。核心算法已实现，A 的真实实验、模拟结果和联调等交付尚未全部完成；根 CMake 仍由 C 整合。
+- 算法：[A 算法交接、剩余任务与 CLI 用法](docs/A算法交接.md)。真实实验与最终数据仍待完善；根 CMake 已接入核心与桌面模块。
 - B：[Qt 模拟界面的构建与运行](src/ui/README.md)。界面通过 `src/contracts/ControllerContract.hpp` 接收数据和发起请求。
 - 环境：[Windows 配置记录](docs/A开发环境配置记录-2026-11-30.md)。
 
@@ -29,7 +52,7 @@ build/                可再生成的构建缓存（忽略，不上传）
 .git/                 Git 历史、分支和远程信息（不手动修改）
 ```
 
-提交源码、CMake、脚本、文档和数据清单。原始照片当前只保留在本地，组员从上游按脚本取得，避免默认再分发许可尚未确认的照片；图片类型与物理尺寸限制见 data/README.md。不要提交 DLL/LIB/EXE、下载包、构建缓存、个人路径或 IDE 配置。仓库尚未设置项目许可证，不为第三方素材推断授权。
+提交源码、CMake、脚本、文档和必要的数据说明。当前照片存放在 data/normal 和 data/birdeye，参数及替换计划见 data/README.md；旧 cvbook 下载方案已移除。不要提交 DLL/LIB/EXE、下载包、构建缓存、个人路径或 IDE 配置。仓库尚未设置项目许可证，不为第三方素材推断授权。
 
 ## A 模块快速开始
 
@@ -38,11 +61,10 @@ build/                可再生成的构建缓存（忽略，不上传）
 ```powershell
 python tools/download-environment.py
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build-opencv.ps1
-python data/download_cvbook.py
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-core.ps1 -Dataset
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-core.ps1
 ```
 
-已安装 `.local/` 的本机直接执行最后一条即可。合成测试无需图片；`-Dataset` 额外检查下载的 82 张照片。Debug 库尚未安装，当前使用 Release。执行策略参数只作用于该子进程。
+已安装 `.local/` 的本机直接执行最后一条即可。合成测试无需图片；旧 -Dataset 开关针对已移除的 cvbook 布局，不适用于当前数据。当前数据见 data/README.md。Debug 库尚未安装，当前使用 Release。执行策略参数只作用于该子进程。
 
 Linux 或自行安装依赖时可独立构建 A 模块（Ubuntu 实测仍待 C 完成）：
 
@@ -50,7 +72,7 @@ Linux 或自行安装依赖时可独立构建 A 模块（Ubuntu 实测仍待 C �
 cmake -S src/core -B build/core -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/your/opencv-config-directory -DBUILD_TESTING=ON
 cmake --build build/core --parallel 4
 ctest --test-dir build/core --output-on-failure
-build/core/calibration_detect_cli data/cvbook/normal/0.jpg
+build/core/calibration_detect_cli data/normal/1.jpg
 ```
 
 ## GitHub 协作与清理
@@ -83,7 +105,11 @@ build/core/calibration_detect_cli data/cvbook/normal/0.jpg
 | src/core/CalibrationSolver.cpp | 配置/视图校验、物点生成、双模型求解和逐图重投影 |
 | src/core/Undistorter.hpp | 去畸变内部函数声明 |
 | src/core/Undistorter.cpp | 内参校验、新内参、双模型映射和重采样 |
-| src/core/CMakeLists.txt | 独立构建 A 模块、示例和测试；以后由根工程接入 |
+| CMakeLists.txt | 统一构建现有模块、正式应用和测试 |
+| src/Main.cpp | 正式桌面入口及文件菜单 |
+| src/app/ | 项目模型、修订/结果状态和正式控制器基础 |
+| src/contracts/CMakeLists.txt | 单一 Qt AUTOMOC 公共契约目标 |
+| src/core/CMakeLists.txt | 独立构建算法、示例和测试，也已接入根工程 |
 | src/mock/DemoData.hpp | 标明模拟身份的双模型数据包结构和工厂声明 |
 | src/mock/DemoData.cpp | 固定 ID、K/D、点集、匹配 RMS、预览画布和失败行生成 |
 | examples/detect.cpp | 单图 9×6 角点检测示例，输出原图角点坐标 |
@@ -102,11 +128,10 @@ build/core/calibration_detect_cli data/cvbook/normal/0.jpg
 | tools/check-upload.py | 只读检查实际 Git 上传候选、生成文件/大文件、文档链接与 JSON 清单 |
 | tools/environment-check/CMakeLists.txt | 构建独立的无 Qt 环境检查程序 |
 | tools/environment-check/main.cpp | 验证 C++17、读图、角点和双模型 API 是否可调用 |
-| data/README.md | 候选照片来源、分组、尺寸信息和已知限制 |
-| data/download_cvbook.py | 按 manifest 下载或核验原始照片，不覆盖不同内容文件 |
-| data/cvbook/manifest.json | 每张候选照片的来源、文件名、字节数及 SHA-256 |
-| data/cvbook/verification.json | 早期 Python OpenCV 图片检测记录，不是最新 C++ 标定实验结果 |
+| data/README.md | 当前照片设备、分组、尺寸与待确认事项 |
+| tests/app/project_tests.cpp | 状态/修订/结果失效、旧回调和正式控制器导入测试 |
+| tools/run-project.ps1 | 本机统一构建、可选测试和正式应用启动 |
 
-data/cvbook 下 normal/（45 张）、fisheye/（19 张）、supplementary/（18 张）均为候选原图，各图片由 manifest 逐一索引；normal 目录名不证明普通镜头。图片只留本地，后续可更换数据。
+当前 data/normal 为 13 张普通相机图片，data/birdeye 为 45 张临时鱼眼图片；鱼眼数据后续替换，正式参数和留出实验尚未冻结。
 
-.local 下 cmake-3.28.6-windows-x86_64/ 保存构建工具，opencv-4.10.0-install/ 保存头文件、LIB/DLL 与包配置。build/core/ 保存增量构建、可执行程序和缓存；可重新生成。src/app、src/ui、src/io、src/evaluation、resources 等规划目录当前尚未出现，不代表其中功能已实现。
+.local 保存本机 CMake、OpenCV 和 Qt 依赖，build 为可再生成的构建目录。src/app、src/ui 已存在；src/io、src/evaluation、resources 仍待后续实现，不能将规划目录当作已完成功能。
