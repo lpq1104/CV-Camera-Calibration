@@ -1,14 +1,8 @@
 # Camera Calibration
-
-最新状态见[文档索引](docs/README.md)与[项目检查](docs/状态与待办.md)。鱼眼实拍为 data/birdeye/actualdata 中 6 张，旧 45 张在备用子目录；normal 新增 3 张 board 图不属于旧实验。
-
+项目要求：https://cslinzhang.github.io/home/CV/Projects/camcalib.htm
 C++17 / OpenCV 4.10.0 / Qt Widgets 6.8.3 相机标定课程项目，目标平台 Windows + Ubuntu。
 
-当前可用：双模型算法与 CLI、基本桌面操作、后台算法、并排预览、YAML/CSV，以及含相对路径和缓存校验的项目保存恢复。历史 Windows 与 WSL Ubuntu 完整测试均 9/9 通过；2026-12-18 已在 build/demo-ready 重新构建并通过 Windows 9/9。项目菜单、路径规则及 normal 可重开样例见[项目保存恢复](docs/文件格式与保存恢复.md)；环境见[双系统记录](docs/构建与环境.md)，参数格式见[YAML/CSV 记录](docs/文件格式与保存恢复.md)。
-
-normal 实拍验证已完成：13 张均检测成功，固定 10 张训练/3 张留出，Windows/Linux 实测结果与去畸变对比见[normal 实验记录](docs/普通相机实验.md)。纸张翘曲限制精度，不能将功能通过等同于高精度验收。
-
-实现说明见[应用架构](docs/应用架构.md)，剩余任务统一见[状态与待办](docs/状态与待办.md)。
+当前可用：双模型算法与 CLI、基本桌面操作、后台算法、并排预览、YAML/CSV，以及含相对路径和缓存校验的项目保存恢复。历史 Windows 与 WSL Ubuntu 完整测试均 9/9 通过；2026-12-18 已在 build/demo-ready 重新构建并通过 Windows 9/9。项目菜单、路径规则及 normal 可重开样例见[项目保存恢复](docs/文件格式与保存恢复.md)；环境见[双系统记录](docs/构建与环境.md)，参数格式见[YAML/CSV 记录](docs/文件格式与保存恢复.md)。实现说明见[应用架构](docs/应用架构.md)，剩余任务统一见[状态与待办](docs/状态与待办.md)。
 
 ## 整个项目一条命令构建运行
 
