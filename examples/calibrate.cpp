@@ -1,6 +1,8 @@
 #include "CalibrationContracts.hpp"
 
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/calib3d.hpp>
+#include <opencv2/imgproc.hpp>
 
 #include <algorithm>
 #include <cctype>
@@ -73,9 +75,13 @@ Options parseOptions(const std::vector<fs::path>& args)
     {
         throw std::runtime_error("Board rows/columns must be >=3 and square size must be finite and positive");
     }
-    if (args.size() == 9)
+    if (args.size() >= 9)
     {
         options.preview.fieldOfView = parseNumber<double>(args[8]);
+    }
+    if(args.size()==10) {
+        if(args[9]!="low" && args[9]!="high") throw std::runtime_error("Detection level must be low or high");
+        options.config.highDistortion=args[9]=="high";
     }
     if (!std::isfinite(options.preview.fieldOfView) ||
         options.preview.fieldOfView < 0.0 || options.preview.fieldOfView > 1.0)
@@ -144,10 +150,10 @@ int run(const std::vector<fs::path>& args)
     if (args.size() == 2 && args[1] == "--help")
     {
         std::cout << "Usage: calibration_cli <pinhole|fisheye> <cols> <rows> <square-size> "
-                     "<mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1]\n";
+                     "<mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1] [low|high]\n";
         return 0;
     }
-    if (args.size() != 8 && args.size() != 9)
+    if (args.size() != 8 && args.size() != 9 && args.size()!=10)
     {
         std::cerr << "Invalid arguments. Use calibration_cli --help\n";
         return 2;
@@ -222,6 +228,29 @@ int run(const std::vector<fs::path>& args)
         for (std::size_t i = 0; i < images.size(); ++i)
         {
             const auto preview = valueOrThrow(engine->undistort(images[i], solution, options.preview));
+            // Independent line fits on measured corners evaluate straightening, rather
+            // than inferring image quality from calibration training RMS alone.
+            if(options.config.pattern==camcalib::PatternType::Checkerboard) {
+                auto lineRms=[&](const std::vector<cv::Point2f>& points) {
+                    double sum=0; int count=0;
+                    for(int direction=0;direction<2;++direction) {
+                        int lines=direction ? options.config.innerCols : options.config.innerRows;
+                        int length=direction ? options.config.innerRows : options.config.innerCols;
+                        for(int line=0;line<lines;++line) {
+                            std::vector<cv::Point2f> row;
+                            for(int j=0;j<length;++j) row.push_back(points[direction ? j*options.config.innerCols+line : line*options.config.innerCols+j]);
+                            cv::Vec4f fit; cv::fitLine(row,fit,cv::DIST_L2,0,0.01,0.01);
+                            for(auto p:row) {double distance=(p.x-fit[2])*fit[1]-(p.y-fit[3])*fit[0];sum+=distance*distance;++count;}
+                        }
+                    }
+                    return std::sqrt(sum/count);
+                };
+                std::vector<cv::Point2f> straight;
+                if(options.config.model==camcalib::LensModel::Fisheye)
+                    cv::fisheye::undistortPoints(solution.views[i].observed,straight,solution.K,cv::Mat(solution.D,true),cv::Matx33d::eye(),preview.newK);
+                else cv::undistortPoints(solution.views[i].observed,straight,solution.K,cv::Mat(solution.D,true),cv::Matx33d::eye(),preview.newK);
+                summary<<"corner-line RMS source/output (px)="<<lineRms(solution.views[i].observed)<<" / "<<lineRms(straight)<<'\n';
+            }
             const auto fileName = solution.views[i].imageId + "-undistorted.png";
             writePng(options.outputDirectory / fileName, preview.image);
             summary << solution.views[i].imageId << " source=" << acceptedPaths[i].filename().u8string()

@@ -14,7 +14,8 @@ int main() {
         for (int r=0;r<7;++r) for(int c=0;c<10;++c)
             if ((r+c)%2==0) cv::rectangle(board, {40+c*40,40+r*40,40,40}, cv::Scalar(0), cv::FILLED);
         const auto original=board.clone();
-        for (auto model : {camcalib::LensModel::Pinhole,camcalib::LensModel::Fisheye}) {
+        for (auto model : {camcalib::LensModel::Pinhole,camcalib::LensModel::Fisheye}) for(bool high : {false,true}) {
+            config.highDistortion=high;
             config.model=model;
             for (bool color : {false,true}) {
                 cv::Mat image;
@@ -33,6 +34,18 @@ int main() {
                     require(cv::norm(p-(reversed?reverse:forward))<0.2,"coordinate/order mismatch");
                 }
             }
+        }
+        for(auto type : {camcalib::PatternType::AsymmetricCircles,camcalib::PatternType::SymmetricCircles}) {
+            camcalib::CalibrationConfig circlesConfig;circlesConfig.pattern=type;
+            if(type==camcalib::PatternType::AsymmetricCircles){circlesConfig.innerCols=4;circlesConfig.innerRows=11;}
+            cv::Mat circles(660,600,CV_8UC1,cv::Scalar(255));
+            for(int r=0;r<circlesConfig.innerRows;++r)for(int c=0;c<circlesConfig.innerCols;++c) {
+                int x=type==camcalib::PatternType::AsymmetricCircles?(2*c+r%2)*24:c*48;
+                cv::circle(circles,{50+x,60+r*48},8,cv::Scalar(0),-1,cv::LINE_AA);
+            }
+            auto result=engine->detect("circles",circles,circlesConfig);
+            require(std::holds_alternative<camcalib::DetectionResult>(result),"circle pattern detection");
+            require(std::get<camcalib::DetectionResult>(result).corners.size()==size_t(circlesConfig.innerRows*circlesConfig.innerCols),"circle count");
         }
         require(cv::norm(board,original,cv::NORM_INF)==0,"input modified");
         // ROI 行跨度大于其宽度，用于检查非连续图像输入是否被正确处理。

@@ -1,10 +1,14 @@
 # Camera Calibration
 
+最新状态见[文档索引](docs/README.md)与[项目检查](docs/状态与待办.md)。鱼眼实拍为 data/birdeye/actualdata 中 6 张，旧 45 张在备用子目录；normal 新增 3 张 board 图不属于旧实验。
+
 C++17 / OpenCV 4.10.0 / Qt Widgets 6.8.3 相机标定课程项目，目标平台 Windows + Ubuntu。
 
-当前可用：正式棋盘格角点检测、普通/鱼眼求解、重投影和去畸变 CLI；根 CMake、正式桌面入口、项目模型和控制器基础。正式窗口可导入/移除图片、预览、修改参与选择和切换模型；后台算法、完整参数编辑、存储和导出仍待接入。
+当前可用：双模型算法与 CLI、基本桌面操作、后台算法、并排预览、YAML/CSV，以及含相对路径和缓存校验的项目保存恢复。历史 Windows 与 WSL Ubuntu 完整测试均 9/9 通过；2026-12-18 已在 build/demo-ready 重新构建并通过 Windows 9/9。项目菜单、路径规则及 normal 可重开样例见[项目保存恢复](docs/文件格式与保存恢复.md)；环境见[双系统记录](docs/构建与环境.md)，参数格式见[YAML/CSV 记录](docs/文件格式与保存恢复.md)。
 
-2026-12-16 单人推进版：实现范围和剩余任务见 [统一工程与状态管理交接](docs/统一工程与状态管理交接.md)、[后续工作清单](docs/后续工作清单.md)。早期 A/B/C 交接文档是历史记录，当前进度以这两个入口为准。
+normal 实拍验证已完成：13 张均检测成功，固定 10 张训练/3 张留出，Windows/Linux 实测结果与去畸变对比见[normal 实验记录](docs/普通相机实验.md)。纸张翘曲限制精度，不能将功能通过等同于高精度验收。
+
+实现说明见[应用架构](docs/应用架构.md)，剩余任务统一见[状态与待办](docs/状态与待办.md)。
 
 ## 整个项目一条命令构建运行
 
@@ -16,9 +20,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1 -BuildOnly -Test
 ```
 
-正式程序为 build/project/Release/camera_calibration.exe，模拟演示为同目录 camera_calibration_ui_demo.exe。正式程序不加载模拟结果。界面“文件”菜单提供图片导入、移除和参与选择。
+正式程序为 build/ui-adjustments/Release/camera_calibration.exe，模拟演示为同目录 camera_calibration_ui_demo.exe。正式程序不加载模拟结果。界面“文件”菜单提供图片导入、移除和参与选择。
 
-其他平台通用构建入口（需自行提供固定版本依赖，Ubuntu 尚未实测）：
+Ubuntu 24.04 已实测的发行版依赖方式（Ubuntu/WSL 终端执行）：
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev qt6-base-dev-tools libopencv-dev fonts-noto-cjk x11-utils
+CAMCALIB_USE_DISTRO_DEPS=1 bash tools/run-project-linux.sh --test
+CAMCALIB_USE_DISTRO_DEPS=1 bash tools/run-project-linux.sh --run
+```
+
+实测 Linux 版本是 Qt 6.4.2、OpenCV 4.6.0；Windows 仍用 Qt 6.8.3、OpenCV 4.10.0。版本覆盖必须显式选择，默认 CMake 仍要求原固定版本。Linux 的固定版本源码依赖安装脚本 `tools/setup-linux.sh` 本次因下载慢未完成，不视为已验证安装路径。
+
+自行提供原固定版本依赖时的通用构建入口：
 
 ```bash
 cmake -S . -B build/project -DOpenCV_DIR=/path/to/opencv -DCMAKE_PREFIX_PATH=/path/to/qt -DBUILD_TESTING=ON
@@ -27,14 +42,9 @@ ctest --test-dir build/project --output-on-failure
 # 只构建无 Qt 算法：添加 -DCAMCALIB_BUILD_DESKTOP=OFF
 ```
 
-## 组员入口
+## 开发文档
 
-**B/C 拉取后先读：[拉取、模拟数据与后续分工](docs/BC拉取与继续开发.md)。** 本次是 A 核心与联调准备版，不是完整桌面发布。
-
-- 全体：[岗位分工](相机标定-分工与对接文档.md)、[环境与对接契约](docs/开发环境与ABC接口对接-v1.md)。
-- 算法：[A 算法交接、剩余任务与 CLI 用法](docs/A算法交接.md)。真实实验与最终数据仍待完善；根 CMake 已接入核心与桌面模块。
-- B：[Qt 模拟界面的构建与运行](src/ui/README.md)。界面通过 `src/contracts/ControllerContract.hpp` 接收数据和发起请求。
-- 环境：[Windows 配置记录](docs/A开发环境配置记录-2026-11-30.md)。
+从 [docs 索引](docs/README.md) 按主题阅读：[构建环境](docs/构建与环境.md)、[算法接口与 CLI](docs/算法与接口.md)、[应用架构](docs/应用架构.md)、[文件格式与恢复](docs/文件格式与保存恢复.md)。模拟界面另见 [UI 说明](src/ui/README.md)。
 
 ## 目录与提交范围
 
@@ -66,7 +76,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-core.ps1
 
 已安装 `.local/` 的本机直接执行最后一条即可。合成测试无需图片；旧 -Dataset 开关针对已移除的 cvbook 布局，不适用于当前数据。当前数据见 data/README.md。Debug 库尚未安装，当前使用 Release。执行策略参数只作用于该子进程。
 
-Linux 或自行安装依赖时可独立构建 A 模块（Ubuntu 实测仍待 C 完成）：
+自行安装原固定版本依赖时可独立构建 A 模块；Ubuntu 发行版依赖可显式添加 `-DCAMCALIB_OPENCV_VERSION=4.6.0`：
 
 ```bash
 cmake -S src/core -B build/core -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/your/opencv-config-directory -DBUILD_TESTING=ON
@@ -92,11 +102,7 @@ build/core/calibration_detect_cli data/normal/1.jpg
 | README.md | 项目入口、运行方式和本索引 |
 | .gitignore | 忽略本机依赖、缓存、图片、日志和个人配置 |
 | .gitattributes | 统一文本换行，声明图片为二进制 |
-| 相机标定-分工与对接文档.md | A/B/C 职责、排期和整体验收目标 |
-| docs/开发环境与ABC接口对接-v1.md | 全组环境、类型语义、状态/线程及存储契约 |
-| docs/A算法交接.md | A 的实际进度、待办、三个算法入口、CLI 与验证记录 |
-| docs/BC拉取与继续开发.md | B/C 拉取构建、模拟结果调用、接入步骤及本次检查边界 |
-| docs/A开发环境配置记录-2026-11-30.md | 本机环境安装过程、脚本命令及历史检查证据 |
+| docs/README.md | 按主题整理的构建、接口、应用、存储、实验与待办索引 |
 | docs/environment-windows-lock.json | 固定依赖版本、下载地址及 SHA-256 |
 | src/contracts/CalibrationContracts.hpp | 公共配置/结果/错误类型、算法接口与工厂声明 |
 | src/contracts/ControllerContract.hpp | B 请求操作、C 发布状态/结果的 Qt 抽象契约；不是控制器实现 |
@@ -132,6 +138,8 @@ build/core/calibration_detect_cli data/normal/1.jpg
 | tests/app/project_tests.cpp | 状态/修订/结果失效、旧回调和正式控制器导入测试 |
 | tools/run-project.ps1 | 本机统一构建、可选测试和正式应用启动 |
 
-当前 data/normal 为 13 张普通相机图片，data/birdeye 为 45 张临时鱼眼图片；鱼眼数据后续替换，正式参数和留出实验尚未冻结。
+当前 normal 有原 13 张及新增 3 张 board 图片；actualdata 有 6 张鱼眼实拍，另有 45 张备用图。实拍鱼眼为 HF900、21.4 mm；当前以课堂演示和前端细化为优先，求解限制见状态与待办。
 
 .local 保存本机 CMake、OpenCV 和 Qt 依赖，build 为可再生成的构建目录。src/app、src/ui 已存在；src/io、src/evaluation、resources 仍待后续实现，不能将规划目录当作已完成功能。
+
+Windows 已支持本机及 USB 摄像头预览、拍照和批量导入，使用说明见[相机采集](docs/相机采集.md)。

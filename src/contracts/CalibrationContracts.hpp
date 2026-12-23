@@ -14,6 +14,7 @@ inline constexpr int kContractVersion = 1;
 using ImageId = std::string;
 using Revision = std::uint64_t;
 using TaskId = std::uint64_t;
+enum class PatternType { Checkerboard, AsymmetricCircles, SymmetricCircles };
 enum class LensModel { Pinhole, Fisheye };
 enum class LengthUnit { Millimeter, Centimeter, Meter };
 enum class ErrorCode {
@@ -32,17 +33,21 @@ struct OperationError {
 template<class T> using Outcome = std::variant<T, OperationError>;
 struct Success {};
 struct SolverOptions {
+    int radialCoefficients = 3;
+    bool tangentialDistortion = true;
     int maxIterations = 100;
     double epsilon = 1e-6;
     // v1 固定普通模型 flags=0；鱼眼使用重新估计外参、检查条件数、固定 skew。
 };
 struct CalibrationConfig {
+    PatternType pattern = PatternType::Checkerboard;
     LensModel model = LensModel::Pinhole;
     int innerCols = 9;
     int innerRows = 6;
-    double squareSize = 0.0; // 用户所选单位下的边长；0 表示尚未确认，检测可用，标定不可用。
+    double squareSize = 25.0; // 默认 25 mm；0 仍表示尚未确认，检测可用、标定不可用。
     LengthUnit unit = LengthUnit::Millimeter;
     SolverOptions solver;
+    bool highDistortion = false; // Detector strategy; independent of lens model.
 };
 enum class DetectionState { NotRun, Success, Failed };
 struct ImageRecord {
@@ -95,6 +100,7 @@ struct CalibrationResult {
 };
 struct UndistortOptions {
     double fieldOfView = 0.0; // [0,1]：普通模型的 alpha / 鱼眼模型的 balance。
+    double fisheyeScale = 1.0; // 正数：鱼眼输出焦距的倍率，>1 放大，<1 扩大视野。
 };
 struct UndistortResult {
     cv::Mat image; // 与输入尺寸/类型相同，输出持有自己的图像缓冲，允许出现黑边。

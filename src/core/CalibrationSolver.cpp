@@ -22,6 +22,9 @@ OperationError makeError(ErrorCode code, const std::string& message,
 // 校验配置并返回毫米边长；结果配置仍保留用户原始单位，避免重复换算。
 Outcome<double> validateConfig(const CalibrationConfig& config)
 {
+    if ((config.pattern!=PatternType::Checkerboard && config.pattern!=PatternType::AsymmetricCircles && config.pattern!=PatternType::SymmetricCircles) ||
+        (config.solver.radialCoefficients!=2 && config.solver.radialCoefficients!=3))
+        return makeError(ErrorCode::InvalidConfig,"Unsupported pattern or radial coefficient count");
     if (config.model != LensModel::Pinhole && config.model != LensModel::Fisheye)
     {
         return makeError(ErrorCode::InvalidConfig, "不支持的镜头模型");
@@ -57,7 +60,7 @@ Outcome<double> validateConfig(const CalibrationConfig& config)
     }
 
     const double squareSizeMm = config.squareSize * millimetersPerUnit;
-    const double maxCoordinate = squareSizeMm * (std::max(config.innerCols, config.innerRows) - 1);
+    const double maxCoordinate = squareSizeMm * (std::max(config.innerCols, config.innerRows) - 1) * (config.pattern==PatternType::AsymmetricCircles?2.0:1.0);
     // 普通 calibrateCamera 使用 Point3f 物点；生成前检查范围，避免转换时溢出或下溢。
     if (!std::isfinite(maxCoordinate) || squareSizeMm < std::numeric_limits<float>::min() ||
         maxCoordinate > std::numeric_limits<float>::max())
@@ -138,7 +141,7 @@ std::vector<cv::Point3f> makeBoard(const CalibrationConfig& config, double squar
     {
         for (int col = 0; col < config.innerCols; ++col)
         {
-            board.emplace_back(static_cast<float>(col * squareSizeMm),
+            board.emplace_back(static_cast<float>((config.pattern==PatternType::AsymmetricCircles ? 2*col+row%2 : col) * squareSizeMm),
                                static_cast<float>(row * squareSizeMm), 0.0f);
         }
     }
@@ -191,7 +194,8 @@ Outcome<CalibrationSolution> solveCalibration(
         {
             rms = cv::calibrateCamera(objectPoints, imagePoints, views.front().imageSize,
                                       cameraMatrix, distortion, rotations, translations,
-                                      0, criteria);
+                                      (config.solver.radialCoefficients==2 ? cv::CALIB_FIX_K3 : 0) |
+                                      (config.solver.tangentialDistortion ? 0 : cv::CALIB_ZERO_TANGENT_DIST), criteria);
         }
         else
         {
@@ -199,9 +203,31 @@ Outcome<CalibrationSolution> solveCalibration(
             const int flags = cv::fisheye::CALIB_RECOMPUTE_EXTRINSIC |
                               cv::fisheye::CALIB_CHECK_COND |
                               cv::fisheye::CALIB_FIX_SKEW;
-            rms = cv::fisheye::calibrate(objectPoints, imagePoints, views.front().imageSize,
-                                        cameraMatrix, distortion, rotations, translations,
-                                        flags, criteria);
+            try {
+                rms = cv::fisheye::calibrate(objectPoints, imagePoints, views.front().imageSize,
+                    cameraMatrix, distortion, rotations, translations, flags, criteria);
+            } catch (const cv::Exception&) {
+                bool solved=false;
+                double best=std::numeric_limits<double>::infinity();
+                const auto size=views.front().imageSize;
+                // Retry initialization, retaining condition checks and all observations.
+                for (double scale : {0.25,0.5,0.75,1.0}) {
+                    cv::Mat k=(cv::Mat_<double>(3,3)<<size.width*scale,0,(size.width-1)*0.5,
+                        0,size.width*scale,(size.height-1)*0.5,0,0,1);
+                    cv::Mat d=cv::Mat::zeros(4,1,CV_64F);
+                    std::vector<cv::Vec3d> r,t;
+                    try {
+                        double error=cv::fisheye::calibrate(objectPoints,imagePoints,size,k,d,r,t,
+                            flags|cv::fisheye::CALIB_USE_INTRINSIC_GUESS,criteria);
+                        if(std::isfinite(error) && error<best && cv::checkRange(k) && cv::checkRange(d) &&
+                            k.at<double>(0,0)>0 && k.at<double>(1,1)>0) {
+                            best=error; cameraMatrix=k.clone(); distortion=d.clone(); rotations=r; translations=t; solved=true;
+                        }
+                    } catch(const cv::Exception&) { }
+                }
+                if(!solved) throw;
+                rms=best;
+            }
         }
 
         // OpenCV 正常返回后仍检查数值，避免将 NaN、负焦距等无效结果交给界面。

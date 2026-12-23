@@ -114,6 +114,8 @@ void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
     }
 
     auto narrow = run(engine, image, solution, 0.0);
+    if(model==camcalib::LensModel::Fisheye)
+        require(narrow.newK(0,0)>=solution.K(0,0) && narrow.newK(1,1)>=solution.K(1,1),"default fisheye preview must not widen beyond fitted focal length");
     auto wide = run(engine, image, solution, 1.0);
     require(wide.newK(0, 0) <= narrow.newK(0, 0) + 1e-8, "field-of-view option ignored");
     require(cv::norm(cv::Mat(wide.newK), cv::Mat(narrow.newK)) > 0.1, "field-of-view has no effect");
@@ -122,6 +124,39 @@ void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
     auto zeroDistortion = solution;
     std::fill(zeroDistortion.D.begin(), zeroDistortion.D.end(), 0.0);
     require(!run(engine, image, zeroDistortion, 0.0).image.empty(), "zero distortion rejected");
+}
+
+void testScale(const camcalib::ICalibrationEngine& engine)
+{
+    const cv::Mat image(480,640,CV_8UC3,cv::Scalar::all(100));
+    const auto fish=fixture(camcalib::LensModel::Fisheye);
+    const auto base=std::get<camcalib::UndistortResult>(engine.undistort(image,fish,{0.0,1.0}));
+    for(double scale : {0.5,2.0}) {
+        const auto answer=engine.undistort(image,fish,{0.0,scale});
+        require(std::holds_alternative<camcalib::UndistortResult>(answer),"scale failed");
+        const auto& out=std::get<camcalib::UndistortResult>(answer);
+        require(std::abs(out.newK(0,0)-base.newK(0,0)*scale)<1e-8 &&
+            std::abs(out.newK(1,1)-base.newK(1,1)*scale)<1e-8,"scale did not change output focal length");
+        require(out.newK(0,2)==base.newK(0,2) && out.newK(1,2)==base.newK(1,2),"scale shifted principal point");
+    }
+    for(double scale : {0.0,-1.0,std::numeric_limits<double>::quiet_NaN()})
+        require(std::holds_alternative<camcalib::OperationError>(engine.undistort(image,fish,{0.0,scale})),"invalid scale accepted");
+    const auto pin=fixture(camcalib::LensModel::Pinhole);
+    const auto a=std::get<camcalib::UndistortResult>(engine.undistort(image,pin,{0.0,1.0}));
+    const auto b=std::get<camcalib::UndistortResult>(engine.undistort(image,pin,{0.0,2.0}));
+    require(a.newK==b.newK,"fisheye scale affected pinhole model");
+}
+
+void testFisheyeEdgeFailure(const camcalib::ICalibrationEngine& engine)
+{
+    auto fish = fixture(camcalib::LensModel::Fisheye);
+    // theta - 0.5 theta^3 peaks below every edge midpoint's normalized radius.
+    fish.D = {-0.5, 0.0, 0.0, 0.0};
+    cv::Mat image(fish.imageSize, CV_8UC1, cv::Scalar(0));
+    image.at<uchar>(240,320) = 255;
+    auto preview = run(engine, image, fish, 0.0);
+    require(preview.newK == fish.K && preview.image.at<uchar>(240,320) == 255,
+            "failed edge inversion must preserve the central projection");
 }
 
 void testInvalidInput(const camcalib::ICalibrationEngine& engine)
@@ -186,6 +221,8 @@ int main()
         testGeometry(*engine, camcalib::LensModel::Pinhole);
         testGeometry(*engine, camcalib::LensModel::Fisheye);
         testInvalidInput(*engine);
+        testScale(*engine);
+        testFisheyeEdgeFailure(*engine);
         std::cout << "PASS: both models, sampling geometry, field of view, grayscale/BGR/ROI, ownership, invalid inputs\n";
         return 0;
     }

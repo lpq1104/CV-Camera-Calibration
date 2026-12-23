@@ -1,4 +1,5 @@
 #include "ProjectModel.hpp"
+#include "CalibrationSerializer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -8,12 +9,12 @@ namespace camcalib {
 namespace {
 OperationError error(ErrorCode code, const char* text) { return {code, text, {}, {}}; }
 bool sameConfig(const CalibrationConfig& a, const CalibrationConfig& b) {
-    return a.model == b.model && a.innerCols == b.innerCols && a.innerRows == b.innerRows &&
+    return a.highDistortion == b.highDistortion && a.pattern == b.pattern && a.solver.radialCoefficients == b.solver.radialCoefficients && a.solver.tangentialDistortion == b.solver.tangentialDistortion && a.model == b.model && a.innerCols == b.innerCols && a.innerRows == b.innerRows &&
         a.squareSize == b.squareSize && a.unit == b.unit &&
         a.solver.maxIterations == b.solver.maxIterations && a.solver.epsilon == b.solver.epsilon;
 }
 bool validConfig(const CalibrationConfig& c) {
-    return (c.model == LensModel::Pinhole || c.model == LensModel::Fisheye) &&
+    return (c.pattern==PatternType::Checkerboard || c.pattern==PatternType::AsymmetricCircles || c.pattern==PatternType::SymmetricCircles) && (c.solver.radialCoefficients==2 || c.solver.radialCoefficients==3) && (c.model == LensModel::Pinhole || c.model == LensModel::Fisheye) &&
         (c.unit == LengthUnit::Millimeter || c.unit == LengthUnit::Centimeter || c.unit == LengthUnit::Meter) &&
         c.innerCols >= 3 && c.innerRows >= 3 &&
         static_cast<long long>(c.innerCols) * c.innerRows <= std::numeric_limits<int>::max() &&
@@ -48,9 +49,10 @@ void ProjectModel::refresh() {
     state_.canCalibrate = !state_.busy && successful >= 3 && uniform && state_.config.squareSize > 0;
     state_.canExport = !state_.busy && result_ && result_->solution.inputRevision == state_.inputRevision;
     state_.canCancel = state_.busy && stage_ == Stage::Detect;
-    state_.canSave = !state_.busy && !state_.images.empty();
+    state_.canSave = !state_.busy;
     if (state_.busy) {
-        state_.state = stage_ == Stage::Detect ? AppState::Detecting : AppState::Calibrating;
+        state_.state = stage_ == Stage::Undistort ? AppState::ResultValid
+            : stage_ == Stage::Detect ? AppState::Detecting : AppState::Calibrating;
     } else if (state_.images.empty()) state_.state = AppState::Empty;
     else if (state_.canExport) state_.state = AppState::ResultValid;
     else if (state_.canCalibrate) state_.state = AppState::ReadyToCalibrate;
@@ -123,13 +125,17 @@ bool ProjectModel::isCurrent(TaskContext c) const {
 }
 Outcome<TaskContext> ProjectModel::beginTask(Stage stage) {
     if (task_) return error(ErrorCode::Busy, "已有任务正在运行");
-    if (stage != Stage::Detect && stage != Stage::Calibrate)
+    if (stage != Stage::Detect && stage != Stage::Calibrate && stage != Stage::Undistort)
         return error(ErrorCode::InvalidConfig, "该入口只管理检测和标定任务");
     if (stage == Stage::Detect && !state_.canDetect) return error(ErrorCode::InvalidImage, "请先选择图片");
     if (stage == Stage::Calibrate && !state_.canCalibrate)
         return error(ErrorCode::InsufficientViews, "需要合法边长和至少三张同尺寸、选中且检测成功的图片");
+    if (stage == Stage::Undistort && !state_.canExport)
+        return error(ErrorCode::StaleResult, "需要当前有效标定结果");
     task_ = TaskContext{++nextTask_, state_.inputRevision};
     stage_ = stage;
+    if (stage == Stage::Undistort) { refresh(); return *task_; }
+    state_.dirty = true;
     result_.reset();
     for (auto& row : state_.images) {
         row.rmsPx.reset();
@@ -170,7 +176,7 @@ Outcome<Success> ProjectModel::finishTask(TaskContext c, std::optional<Operation
     if (!isCurrent(c)) return error(ErrorCode::StaleResult, "忽略过期任务回调");
     task_.reset();
     refresh();
-    if (failure && failure->code != ErrorCode::Cancelled) state_.state = AppState::Failed;
+    if (failure && failure->code != ErrorCode::Cancelled && stage_ != Stage::Undistort) state_.state = AppState::Failed;
     return Success{};
 }
 Outcome<Success> ProjectModel::acceptResult(TaskContext c, const CalibrationResult& result) {
@@ -215,5 +221,49 @@ Outcome<Success> ProjectModel::acceptResult(TaskContext c, const CalibrationResu
     task_.reset();
     refresh();
     return Success{};
+}
+ProjectState ProjectModel::persistentState() const {
+    ProjectState data;data.config=state_.config;data.inputRevision=state_.inputRevision;
+    data.previewImageId=state_.previewImageId;data.dirty=state_.dirty;data.detections=detections_;
+    if(result_)data.result=*result_;
+    for(const auto& row:state_.images){data.images.push_back(row.record);if(row.detectionError)data.detectionErrors.emplace(row.record.imageId,*row.detectionError);}
+    return data;
+}
+Outcome<Success> ProjectModel::restore(const ProjectState& data) {
+    if(task_)return error(ErrorCode::Busy,"后台任务期间不能恢复项目");
+    if(state_.inputRevision==std::numeric_limits<Revision>::max())return error(ErrorCode::InvalidResult,"输入版本已达上限");
+    ProjectModel next;
+    auto answer=next.setConfig(data.config);if(std::holds_alternative<OperationError>(answer))return answer;
+    answer=next.addImages(data.images);if(std::holds_alternative<OperationError>(answer))return answer;
+    next.state_.inputRevision=state_.inputRevision+1;next.nextTask_=nextTask_;
+    std::unordered_set<ImageId> ids;
+    for(auto& row:next.state_.images) {
+        const auto& id=row.record.imageId;ids.insert(id);
+        auto d=data.detections.find(id);auto e=data.detectionErrors.find(id);
+        if(d!=data.detections.end()) {
+            const auto& v=d->second;
+            if(e!=data.detectionErrors.end() || v.imageId!=id || v.imageSize!=row.record.imageSize ||
+                v.corners.size()!=static_cast<std::size_t>(data.config.innerCols)*data.config.innerRows ||
+                !std::all_of(v.corners.begin(),v.corners.end(),[&](cv::Point2f p){return finitePoint(p) && p.x>=0 && p.y>=0 && p.x<v.imageSize.width && p.y<v.imageSize.height;}))
+                return error(ErrorCode::InvalidPoints,"项目检测缓存与图片或配置不匹配");
+            next.detections_.emplace(id,v);row.record.detectionState=DetectionState::Success;
+        } else if(e!=data.detectionErrors.end()) {
+            row.detectionError=e->second;row.detectionError->imageId=id;row.record.detectionState=DetectionState::Failed;
+        }
+    }
+    for(const auto& d:data.detections)if(!ids.count(d.first))return error(ErrorCode::InvalidImage,"缓存含未知图片");
+    for(const auto& e:data.detectionErrors)if(!ids.count(e.first))return error(ErrorCode::InvalidImage,"错误缓存含未知图片");
+    if(data.previewImageId && !ids.count(*data.previewImageId))return error(ErrorCode::InvalidImage,"项目预览图片不存在");
+    next.state_.previewImageId=data.previewImageId;next.refresh();
+    if(data.result) {
+        if(data.result->solution.inputRevision!=data.inputRevision)return error(ErrorCode::StaleResult,"项目结果与输入版本不匹配");
+        CalibrationDocument document;document.result=*data.result;
+        for(const auto& view:data.result->solution.views)for(const auto& image:data.images)if(view.imageId==image.imageId)document.imagePathsUtf8.emplace(image.imageId,image.pathUtf8);
+        auto valid=CalibrationSerializer::validate(document);if(auto* failure=std::get_if<OperationError>(&valid))return *failure;
+        auto task=next.beginTask(Stage::Calibrate);if(auto* failure=std::get_if<OperationError>(&task))return *failure;
+        auto result=*data.result;result.solution.inputRevision=next.state_.inputRevision;
+        answer=next.acceptResult(std::get<TaskContext>(task),result);if(std::holds_alternative<OperationError>(answer))return answer;
+    }
+    next.state_.dirty=data.dirty;*this=std::move(next);return Success{};
 }
 } // namespace camcalib

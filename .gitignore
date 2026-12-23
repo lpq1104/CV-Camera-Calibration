@@ -1,6 +1,8 @@
 # Local dependencies, build products, and personal settings
 .local/
 build/
+captures/
+data/camera/
 CMakeUserPresets.json
 *.user
 __pycache__/

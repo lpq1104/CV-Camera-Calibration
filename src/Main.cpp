@@ -14,10 +14,9 @@ int main(int argc, char* argv[]) {
     auto* file = window.menuBar()->addMenu(QStringLiteral("文件"));
     auto* import = file->addAction(QStringLiteral("导入图片…"));
     import->setShortcut(QKeySequence::Open);
-    QObject::connect(import, &QAction::triggered, &window, [&] {
-        controller.requestImport(QFileDialog::getOpenFileNames(&window, QStringLiteral("导入标定图片"), {},
-            QStringLiteral("图片 (*.jpg *.jpeg *.png *.bmp *.tif *.tiff)")));
-    });
+    QObject::connect(import, &QAction::triggered, &window, &camcalib::ui::MainWindow::importImages);
+    auto* camera=file->addAction(QStringLiteral("From Camera…"));
+    QObject::connect(camera,&QAction::triggered,&window,&camcalib::ui::MainWindow::importFromCamera);
     auto* remove = file->addAction(QStringLiteral("移除当前图片"));
     QObject::connect(remove, &QAction::triggered, &window, [&] {
         if (auto id = controller.snapshot()->previewImageId) controller.requestRemove(*id);
@@ -32,6 +31,7 @@ int main(int argc, char* argv[]) {
         // Read the authoritative latest snapshot instead of an outer, older signal payload.
         const auto state = controller.snapshot();
         import->setEnabled(!state->busy);
+        camera->setEnabled(!state->busy);
         const bool hasPreview = state->previewImageId.has_value();
         remove->setEnabled(!state->busy && hasPreview);
         participate->setEnabled(!state->busy && hasPreview);
@@ -41,10 +41,11 @@ int main(int argc, char* argv[]) {
     };
     QObject::connect(&controller, &camcalib::ControllerContract::stateChanged, &window, update);
     update(controller.snapshot());
-    window.statusBar()->showMessage(QStringLiteral("请从“文件”导入图片；当前版本已完成项目管理，后台算法将在下一阶段接入"));
+    window.statusBar()->showMessage(QStringLiteral("导入图片 → 设置内角点与方格边长 → 检测 → 标定 → 去畸变预览"));
     window.show();
     QStringList paths;
     for (int i = 1; i < argc; ++i) paths.push_back(app.arguments().at(i));
-    controller.requestImport(paths);
+    if(paths.size()==1 && paths.front().endsWith(".json",Qt::CaseInsensitive))controller.requestLoadProject(paths.front());
+    else controller.requestImport(paths);
     return app.exec();
 }

@@ -25,6 +25,7 @@ struct ProjectSnapshot {
     bool canCancel = false;
     bool canSave = false;
     std::optional<ImageId> previewImageId;
+    std::string projectPathUtf8;
 };
 using SnapshotPtr = std::shared_ptr<const ProjectSnapshot>;
 // 发布后生产者不得再修改图像缓冲；const cv::Mat 本身不能阻止底层数据被其他引用改写。
@@ -42,6 +43,7 @@ public:
     ~ControllerContract() override = default;
     virtual SnapshotPtr snapshot() const = 0;
 public slots:
+    virtual void requestNewProject() {}
     virtual void requestImport(const QStringList& paths) = 0;
     virtual void requestRemove(const ImageId& imageId) = 0;
     virtual void requestSetSelected(const ImageId& imageId, bool selected) = 0;
@@ -66,6 +68,9 @@ signals:
                         camcalib::ImagePtr image, cv::Matx33d newK);
     void operationFailed(camcalib::TaskContext context, camcalib::OperationError error);
     void operationFinished(camcalib::TaskContext context);
+    void fileExported(camcalib::TaskContext context, const QString& path);
+    void projectSaved(camcalib::TaskContext context, const QString& path);
+    void projectLoaded(camcalib::TaskContext context, const QString& path, const QStringList& issues);
 };
 } // namespace camcalib
 

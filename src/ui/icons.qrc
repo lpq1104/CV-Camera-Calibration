@@ -1,0 +1,1 @@
+<RCC><qresource prefix="/tools"><file alias="zoom-in">../../img/放大.png</file><file alias="zoom-out">../../img/缩小.png</file><file alias="pan">../../img/抓手.png</file></qresource></RCC>

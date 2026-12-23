@@ -4,6 +4,7 @@
 #include <opencv2/imgproc.hpp>
 
 #include <cmath>
+#include <algorithm>
 #include <limits>
 #include <utility>
 
@@ -64,6 +65,8 @@ Outcome<UndistortResult> undistortImage(
     }
 
     const auto model = solution.config.model;
+    if (!std::isfinite(options.fisheyeScale) || options.fisheyeScale <= 0.0)
+        return makeError(ErrorCode::InvalidConfig, "鱼眼缩放倍率必须为有限正数");
     if (model != LensModel::Pinhole && model != LensModel::Fisheye)
     {
         return makeError(ErrorCode::InvalidResult, "标定结果的镜头模型不受支持");
@@ -105,6 +108,20 @@ Outcome<UndistortResult> undistortImage(
             cv::fisheye::estimateNewCameraMatrixForUndistortRectify(
                 cameraMatrix, distortion, image.size(), identity, newCameraMatrix,
                 options.fieldOfView, image.size(), 1.0);
+            // Edge inversion can fail even when forward projection is well defined.
+            // Fall back before interpolation: zero times NaN is still NaN.
+            if (!validCameraMatrix(cv::Matx33d(newCameraMatrix)))
+                newCameraMatrix = cameraMatrix.clone();
+            // Prefer a central perspective view by default; the wide estimate may
+            // expose poorly constrained outer regions of the fitted polynomial.
+            for (int axis=0;axis<2;++axis) {
+                const double wide=newCameraMatrix.at<double>(axis,axis);
+                const double narrow=std::max(wide,cameraMatrix.at<double>(axis,axis));
+                newCameraMatrix.at<double>(axis,axis)=narrow*(1-options.fieldOfView)+wide*options.fieldOfView;
+                newCameraMatrix.at<double>(axis,2)=cameraMatrix.at<double>(axis,2)*(1-options.fieldOfView)+newCameraMatrix.at<double>(axis,2)*options.fieldOfView;
+            }
+            newCameraMatrix.at<double>(0,0) *= options.fisheyeScale;
+            newCameraMatrix.at<double>(1,1) *= options.fisheyeScale;
             cv::fisheye::initUndistortRectifyMap(cameraMatrix, distortion, identity,
                                                  newCameraMatrix, image.size(), CV_32FC1, mapX, mapY);
         }

@@ -3,6 +3,16 @@
 #include <unordered_map>
 
 namespace camcalib {
+struct ProjectState {
+    CalibrationConfig config;
+    Revision inputRevision=0;
+    std::vector<ImageRecord> images;
+    std::unordered_map<ImageId,DetectionResult> detections;
+    std::unordered_map<ImageId,OperationError> detectionErrors;
+    std::optional<CalibrationResult> result;
+    std::optional<ImageId> previewImageId;
+    bool dirty=false;
+};
 // GUI-thread owned authoritative model. Published snapshots/results are detached copies.
 class ProjectModel {
 public:
@@ -20,6 +30,9 @@ public:
     Outcome<Success> finishTask(TaskContext, std::optional<OperationError> error = {});
     Outcome<Success> acceptResult(TaskContext, const CalibrationResult&);
     bool isCurrent(TaskContext) const;
+    ProjectState persistentState() const;
+    Outcome<Success> restore(const ProjectState&);
+    void markSaved() { state_.dirty=false; }
 private:
     ProjectSnapshot state_;
     std::unordered_map<ImageId, DetectionResult> detections_;

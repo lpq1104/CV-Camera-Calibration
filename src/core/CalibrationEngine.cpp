@@ -19,6 +19,8 @@ public:
     Outcome<DetectionResult> detect(const ImageId& id, const cv::Mat& image,
                                    const CalibrationConfig& config) const override {
         if (id.empty()) return error(ErrorCode::InvalidConfig, "图片 ID 不能为空", id);
+        if (config.pattern!=PatternType::Checkerboard && config.pattern!=PatternType::AsymmetricCircles && config.pattern!=PatternType::SymmetricCircles)
+            return error(ErrorCode::InvalidConfig,"Unsupported calibration pattern",id);
         // 检测只依赖行列和模型，不要求已知方格尺寸或求解器参数。
         if (config.innerCols < 3 || config.innerRows < 3)
             return error(ErrorCode::InvalidConfig, "内角点列数和行数均须至少为 3", id);
@@ -40,9 +42,24 @@ public:
             else gray = image.clone();
             const cv::Size pattern(config.innerCols, config.innerRows);
             std::vector<cv::Point2f> corners;
-            bool found = cv::findChessboardCorners(gray, pattern, corners,
+            bool found = false, sectorBased = false;
+            if (config.pattern != PatternType::Checkerboard) {
+                const int gridType=config.pattern==PatternType::AsymmetricCircles ? cv::CALIB_CB_ASYMMETRIC_GRID : cv::CALIB_CB_SYMMETRIC_GRID;
+                found = cv::findCirclesGrid(gray, pattern, corners,gridType | (config.highDistortion ? cv::CALIB_CB_CLUSTERING : 0));
+                if(!found) {corners.clear();found=cv::findCirclesGrid(gray,pattern,corners,gridType|cv::CALIB_CB_CLUSTERING);}
+                if (!found) return error(ErrorCode::CornersNotFound, "Circle grid not found; check pattern dimensions and image quality", id);
+            } else {
+            if (config.highDistortion) {
+                found=cv::findChessboardCornersSB(gray,pattern,corners,cv::CALIB_CB_NORMALIZE_IMAGE|cv::CALIB_CB_EXHAUSTIVE|cv::CALIB_CB_ACCURACY);
+                if (!found) {
+                    cv::Mat enhanced; cv::createCLAHE(2.0,{8,8})->apply(gray,enhanced); corners.clear();
+                    found=cv::findChessboardCornersSB(enhanced,pattern,corners,cv::CALIB_CB_NORMALIZE_IMAGE|cv::CALIB_CB_EXHAUSTIVE|cv::CALIB_CB_ACCURACY);
+                }
+                sectorBased=found;
+            }
+            if (!found) found = cv::findChessboardCorners(gray, pattern, corners,
                 cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_NORMALIZE_IMAGE);
-            bool sectorBased = false;
+
             if (!found) {
                 corners.clear();
                 // 传统检测失败时使用更稳健的 SB；其输出已具备亚像素精度，不重复细化。
@@ -59,6 +76,7 @@ public:
             if (!sectorBased)
                 cv::cornerSubPix(gray, corners, {radius, radius}, {-1,-1},
                     {cv::TermCriteria::COUNT | cv::TermCriteria::EPS, 30, 0.01});
+            }
             for (const auto& p : corners) {
                 if (!std::isfinite(p.x) || !std::isfinite(p.y) || p.x < 0 || p.y < 0 ||
                     p.x >= image.cols || p.y >= image.rows)

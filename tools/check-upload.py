@@ -12,6 +12,10 @@ def main():
     result = subprocess.run(command + ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
                             check=True, capture_output=True)
     files = sorted(set(result.stdout.decode('utf-8').split('\0')) - {''})
+    # Unstaged deletions are absent from the working tree and will not be uploaded
+    # once staged. Report them separately rather than treating a rename as corruption.
+    deleted = [name for name in files if not (root / name).is_file()]
+    files = [name for name in files if (root / name).is_file()]
     issues = []
     total = 0
     for name in files:
@@ -32,11 +36,13 @@ def main():
                     continue
                 if not (path.parent / target.split('#')[0]).exists():
                     issues.append('Broken Markdown link: ' + name + ' -> ' + target)
-    # 检查下载锁和照片来源清单格式，避免上传后才发现获取脚本无从使用。
-    for name in ['docs/environment-windows-lock.json', 'data/cvbook/manifest.json']:
+    # Validate the current dependency lock and experiment manifest.
+    for name in ['docs/environment-windows-lock.json', 'data/normal-validation-v1.json']:
         json.loads((root / name).read_text(encoding='utf-8'))
     subprocess.run(command + ['diff', '--check'], check=True)
     print(f'Git upload candidates: {len(files)} files, {total} bytes')
+    if deleted:
+        print(f'Pending deletions to review/stage: {len(deleted)}')
     for issue in issues:
         print('FAIL: ' + issue)
     print('PASS' if not issues else 'FAIL')

@@ -1,4 +1,5 @@
-find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Core)
+set(CAMCALIB_QT_VERSION "6.8.3" CACHE STRING "Exact Qt version to validate")
+find_package(Qt6 ${CAMCALIB_QT_VERSION} EXACT REQUIRED COMPONENTS Core)
 if(NOT TARGET calibration_controller_contract)
     add_library(calibration_controller_contract ControllerContract.hpp)
     set_target_properties(calibration_controller_contract PROPERTIES AUTOMOC ON)
