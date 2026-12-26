@@ -1,3 +1,5 @@
+// Declare the application controller and its worker-task and project-management state.
+
 #pragma once
 #include "ProjectModel.hpp"
 #include <QThread>

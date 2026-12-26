@@ -6,7 +6,7 @@ import urllib.request
 import zipfile
 
 project = Path(__file__).resolve().parent.parent
-lock = json.loads((project / 'docs/environment-windows-lock.json').read_text(encoding='utf-8'))
+lock = json.loads((project / 'tools/environment-windows-lock.json').read_text(encoding='utf-8'))
 local = project / '.local'
 downloads = local / 'downloads'
 downloads.mkdir(parents=True, exist_ok=True)

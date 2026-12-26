@@ -1,3 +1,5 @@
+// Enumerate camera devices and capture frames on a dedicated worker thread.
+
 #include "CameraCapture.hpp"
 #include <chrono>
 #include <condition_variable>

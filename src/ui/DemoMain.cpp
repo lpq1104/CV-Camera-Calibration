@@ -1,3 +1,5 @@
+// Run the Qt interface with a demo controller backed by synthetic calibration data.
+
 #include "MainWindow.hpp"
 #include "DemoData.hpp"
 

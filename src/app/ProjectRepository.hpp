@@ -1,3 +1,5 @@
+// Declare project archives, image fingerprints and project persistence operations.
+
 #pragma once
 #include "ProjectModel.hpp"
 #include <QString>

@@ -1,4 +1,3 @@
-param([switch]$Dataset)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $cmake=Join-Path $root '.local/cmake-3.28.6-windows-x86_64/bin/cmake.exe'
@@ -19,16 +18,4 @@ try{
     $temporaryTests=[IO.Path]::GetFullPath((Join-Path $build 'Testing'))
     if(-not $temporaryTests.StartsWith([IO.Path]::GetFullPath($build)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Unsafe test cleanup path'}
     if(Test-Path -LiteralPath $temporaryTests){Remove-Item -LiteralPath $temporaryTests -Recurse -Force}
-    if($Dataset){
-        foreach($group in @('normal','fisheye','supplementary')){
-            $images=@(Get-ChildItem -LiteralPath (Join-Path $root "data/cvbook/$group") -File | Where-Object {$_.Extension -in '.jpg','.png'})
-            if(-not $images.Count){throw "Dataset missing: $group"}
-            foreach($image in $images){
-                $result=& (Join-Path $build 'Release/calibration_detect_cli.exe') $image.FullName
-                if($LASTEXITCODE -ne 0){throw "Detection failed: $($image.Name)"}
-                if($result[0] -notmatch 'corners=54$'){throw 'Unexpected detection summary'}
-            }
-            Write-Output "$group : $($images.Count)/$($images.Count) PASS"
-        }
-    }
 }finally{$env:PATH=$savedPath}

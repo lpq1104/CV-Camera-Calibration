@@ -1,3 +1,5 @@
+// Check the C++ and OpenCV environment with image decoding, corner detection and projection.
+
 #include "CalibrationContracts.hpp"
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -9,10 +11,10 @@
 #include <iterator>
 #include <stdexcept>
 
-// 环境冒烟检查：验证编译、读图与 OpenCV 调用，不替代正式引擎的算法测试。
+// Smoke-test compilation, image loading and OpenCV calls; engine algorithms have separate tests.
 int check(const std::filesystem::path& path) {
     try {
-        // 使用文件字节解码，兼容项目所在的中文路径。
+        // Decode file bytes to support Chinese characters in the project path.
         std::ifstream stream(path, std::ios::binary);
         if (!stream) throw std::runtime_error("Cannot open image file");
         std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(stream)), {});
@@ -30,7 +32,7 @@ int check(const std::filesystem::path& path) {
             camcalib::DetectionResult{"environment-fixture", image.size(), corners};
         const auto& detected = std::get<camcalib::DetectionResult>(outcome);
         if (detected.corners.size() != 54) throw std::runtime_error("Incorrect point count");
-        // 验证普通/鱼眼 API 和双精度矩阵能正常配合，不在此处求解真实内参。
+        // Verify pinhole/fisheye APIs with double-precision matrices without fitting real intrinsics here.
         const cv::Matx33d K(500, 0, 320, 0, 500, 240, 0, 0, 1);
         const std::vector<cv::Point3d> object{{0,0,0}, {20,0,0}, {0,20,0}};
         std::vector<cv::Point2d> pinhole, fisheye;

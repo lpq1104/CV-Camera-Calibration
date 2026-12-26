@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# System prerequisites are documented separately; no sudo or system changes here.
+# Install dependencies in the user prefix without modifying system packages.
 prefix="${CAMCALIB_LINUX_ROOT:-$HOME/.local/share/camcalib}"
 jobs="${CAMCALIB_JOBS:-4}"
 mkdir -p "$prefix/downloads" "$prefix/src" "$prefix/build"

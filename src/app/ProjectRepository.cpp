@@ -1,3 +1,5 @@
+// Save and restore project archives, verify image fingerprints and validate cached results.
+
 #include "ProjectRepository.hpp"
 #include "CalibrationSerializer.hpp"
 #include <QFile>

@@ -54,7 +54,7 @@ int main(int argc,char** argv) {
         const auto labels=dialog.findChildren<QLabel*>();
         bool hasDefaultDirectory=false;
         for(const auto* label:labels)
-            hasDefaultDirectory |= label->text()==QDir::current().absoluteFilePath("data/camera");
+            hasDefaultDirectory |= label->text()==QDir::current().absoluteFilePath("captures");
         check(hasDefaultDirectory,"wrong default camera directory");
         {
             CameraDialog importing;

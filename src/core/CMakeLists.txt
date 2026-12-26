@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-# Standalone A module now; C can also add_subdirectory(src/core) later.
+# Build the core independently or include it from the root project.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(CameraCalibrationCore LANGUAGES CXX)
     option(BUILD_TESTING "Build local core regression tests" ON)
@@ -14,7 +14,7 @@ if(NOT TARGET calibration_contracts)
     target_include_directories(calibration_contracts INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../contracts" ${OpenCV_INCLUDE_DIRS})
     target_compile_features(calibration_contracts INTERFACE cxx_std_17)
     if(MSVC)
-        # 中文公共头文件的编码约定必须传播到所有调用方，不能只设置算法库本身。
+        # Propagate UTF-8 encoding for public headers containing Chinese text to all consumers.
         target_compile_options(calibration_contracts INTERFACE /utf-8)
     endif()
 endif()
@@ -24,8 +24,8 @@ set_target_properties(calibration_core PROPERTIES CXX_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(calibration_core PRIVATE /utf-8 /W4)
 endif()
-option(CAMCALIB_CORE_EXAMPLES "Build A's command-line examples" ON)
-option(CAMCALIB_BUILD_DEMO "Build clearly labelled B/C mock fixtures" ON)
+option(CAMCALIB_CORE_EXAMPLES "Build command-line examples" ON)
+option(CAMCALIB_BUILD_DEMO "Build simulated data fixtures and related targets" ON)
 if(CAMCALIB_BUILD_DEMO)
     add_library(calibration_mock ../mock/DemoData.cpp)
     target_link_libraries(calibration_mock PUBLIC calibration_contracts ${OpenCV_LIBS})

@@ -41,7 +41,7 @@ int main()
                 require(view.projected == again.projected && view.observed == again.observed);
                 require(view.observed.size() == 54 && view.projected.size() == 54);
                 double perImage = 0.0;
-                // 测试独立计算统计量，不调用模拟工厂内部的统计逻辑。
+                // Compute statistics independently in the test without calling the demo factory statistics logic.
                 for (std::size_t j = 0; j < 54; ++j)
                 {
                     const double dx = view.observed[j].x - view.projected[j].x;

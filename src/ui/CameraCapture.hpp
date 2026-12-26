@@ -1,3 +1,5 @@
+// Declare camera enumeration and the threaded frame-capture interface.
+
 #pragma once
 #include <QImage>
 #include <QThread>

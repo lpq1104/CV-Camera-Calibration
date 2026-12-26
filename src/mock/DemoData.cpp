@@ -1,3 +1,5 @@
+// Generate deterministic synthetic calibration results and canvases for demos and tests.
+
 #include "DemoData.hpp"
 
 #include <opencv2/calib3d.hpp>
@@ -20,7 +22,7 @@ DemoData makeDemoData(LensModel model)
     data.banner = "MOCK / SIMULATED - not a measured calibration";
     auto& solution = data.result.solution;
     solution.resultId = prefix + "result";
-    solution.inputRevision = 1; // 演示快照版本，不代替真实控制器的版本分配。
+    solution.inputRevision = 1; // Demo revision; production revision assignment belongs to the controller.
     solution.config.model = model;
     solution.config.squareSize = 30.0;
     solution.imageSize = {640, 480};
@@ -61,7 +63,7 @@ DemoData makeDemoData(LensModel model)
         double squared = 0.0;
         for (std::size_t j = 0; j < view.observed.size(); ++j)
         {
-            // 以 3:4 的偏移构造可手算残差，三图 RMS 分别为 0.625/1.25/1.875 px。
+            // Use 3:4 offsets for hand-checkable residuals; per-view RMS is 0.625/1.25/1.875 px.
             view.observed[j] += cv::Point2f(3.0f * (i + 1) / 8.0f, 4.0f * (i + 1) / 8.0f);
             const auto delta = view.observed[j] - view.projected[j];
             squared += delta.dot(delta);
@@ -77,7 +79,7 @@ DemoData makeDemoData(LensModel model)
         solution.views.push_back(std::move(view));
     }
     data.result.errors.overallRmsPx = std::sqrt(totalSquared / totalPoints);
-    // 字段保持结构兼容，但此值是合成残差占位，不是 calibrateCamera 的实测返回值。
+    // Preserve field compatibility; this synthetic residual is not a measured calibrateCamera return value.
     solution.openCvRmsPx = data.result.errors.overallRmsPx;
 
     const auto failedId = prefix + "failed";

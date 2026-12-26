@@ -1,3 +1,5 @@
+// Define project state and the GUI-thread model that owns it.
+
 #pragma once
 #include "ControllerContract.hpp"
 #include <unordered_map>

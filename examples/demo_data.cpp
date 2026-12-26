@@ -1,10 +1,12 @@
+// Print deterministic synthetic calibration summaries for both supported lens models.
+
 #include "DemoData.hpp"
 
 #include <iostream>
 
 int main()
 {
-    // 无需相机或图片，B/C 可照此代码直接取得结构化的双模型模拟结果。
+    // Obtain deterministic results for both lens models without a camera or input images.
     for (auto model : {camcalib::LensModel::Pinhole, camcalib::LensModel::Fisheye})
     {
         const auto data = camcalib::demo::makeDemoData(model);

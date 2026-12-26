@@ -1,3 +1,5 @@
+// Manage project inputs, result validity and read-only UI snapshots.
+
 #include "ProjectModel.hpp"
 #include "CalibrationSerializer.hpp"
 #include <algorithm>

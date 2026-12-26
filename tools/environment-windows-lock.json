@@ -1,5 +1,4 @@
 {
-  "date": "2026-11-30",
   "cmake": "3.28.6",
   "opencv": "4.10.0",
   "generator": "Visual Studio 17 2022",

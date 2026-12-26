@@ -1,3 +1,5 @@
+// Run command-line detection, calibration and undistortion, then write images and a report.
+
 #include "CalibrationContracts.hpp"
 
 #include <opencv2/imgcodecs.hpp>
@@ -28,8 +30,7 @@ struct Options
     fs::path outputDirectory;
 };
 
-template<class T>
-T parseNumber(const fs::path& argument)
+template <class T> T parseNumber(const fs::path &argument)
 {
     std::istringstream input(argument.u8string());
     input.imbue(std::locale::classic());
@@ -41,7 +42,7 @@ T parseNumber(const fs::path& argument)
     return value;
 }
 
-Options parseOptions(const std::vector<fs::path>& args)
+Options parseOptions(const std::vector<fs::path> &args)
 {
     Options options;
     const auto model = args[1].u8string();
@@ -49,7 +50,8 @@ Options parseOptions(const std::vector<fs::path>& args)
     {
         throw std::runtime_error("Model must be pinhole or fisheye");
     }
-    options.config.model = model == "pinhole" ? camcalib::LensModel::Pinhole : camcalib::LensModel::Fisheye;
+    options.config.model =
+        model == "pinhole" ? camcalib::LensModel::Pinhole : camcalib::LensModel::Fisheye;
     options.config.innerCols = parseNumber<int>(args[2]);
     options.config.innerRows = parseNumber<int>(args[3]);
     options.config.squareSize = parseNumber<double>(args[4]);
@@ -73,18 +75,21 @@ Options parseOptions(const std::vector<fs::path>& args)
     if (options.config.innerCols < 3 || options.config.innerRows < 3 ||
         !std::isfinite(options.config.squareSize) || options.config.squareSize <= 0.0)
     {
-        throw std::runtime_error("Board rows/columns must be >=3 and square size must be finite and positive");
+        throw std::runtime_error(
+            "Board rows/columns must be >=3 and square size must be finite and positive");
     }
     if (args.size() >= 9)
     {
         options.preview.fieldOfView = parseNumber<double>(args[8]);
     }
-    if(args.size()==10) {
-        if(args[9]!="low" && args[9]!="high") throw std::runtime_error("Detection level must be low or high");
-        options.config.highDistortion=args[9]=="high";
+    if (args.size() == 10)
+    {
+        if (args[9] != "low" && args[9] != "high")
+            throw std::runtime_error("Detection level must be low or high");
+        options.config.highDistortion = args[9] == "high";
     }
-    if (!std::isfinite(options.preview.fieldOfView) ||
-        options.preview.fieldOfView < 0.0 || options.preview.fieldOfView > 1.0)
+    if (!std::isfinite(options.preview.fieldOfView) || options.preview.fieldOfView < 0.0 ||
+        options.preview.fieldOfView > 1.0)
     {
         throw std::runtime_error("Field of view must be finite and within [0,1]");
     }
@@ -94,7 +99,7 @@ Options parseOptions(const std::vector<fs::path>& args)
     {
         throw std::runtime_error("Input directory does not exist");
     }
-    // 只向新目录输出，避免覆盖原图或上一次的实验结果。
+    // Require a new output directory to protect source images and previous results.
     if (fs::exists(options.outputDirectory))
     {
         throw std::runtime_error("Output directory must not already exist");
@@ -102,9 +107,9 @@ Options parseOptions(const std::vector<fs::path>& args)
     return options;
 }
 
-cv::Mat readImage(const fs::path& path)
+cv::Mat readImage(const fs::path &path)
 {
-    // 宽字符文件系统路径 + 字节解码，支持 Windows 中文和空格路径。
+    // Decode bytes read via filesystem paths to support Unicode paths on Windows.
     std::ifstream input(path, std::ios::binary);
     if (!input)
     {
@@ -119,7 +124,7 @@ cv::Mat readImage(const fs::path& path)
     return image;
 }
 
-void writePng(const fs::path& path, const cv::Mat& image)
+void writePng(const fs::path &path, const cv::Mat &image)
 {
     std::vector<unsigned char> bytes;
     if (!cv::imencode(".png", image, bytes))
@@ -127,7 +132,8 @@ void writePng(const fs::path& path, const cv::Mat& image)
         throw std::runtime_error("PNG encoding failed");
     }
     std::ofstream output(path, std::ios::binary);
-    output.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    output.write(reinterpret_cast<const char *>(bytes.data()),
+                 static_cast<std::streamsize>(bytes.size()));
     output.close();
     if (!output)
     {
@@ -135,25 +141,25 @@ void writePng(const fs::path& path, const cv::Mat& image)
     }
 }
 
-template<class T>
-T valueOrThrow(camcalib::Outcome<T> outcome)
+template <class T> T valueOrThrow(camcalib::Outcome<T> outcome)
 {
-    if (const auto* error = std::get_if<camcalib::OperationError>(&outcome))
+    if (const auto *error = std::get_if<camcalib::OperationError>(&outcome))
     {
         throw std::runtime_error(error->message + " " + error->detail);
     }
     return std::get<T>(std::move(outcome));
 }
 
-int run(const std::vector<fs::path>& args)
+int run(const std::vector<fs::path> &args)
 {
     if (args.size() == 2 && args[1] == "--help")
     {
         std::cout << "Usage: calibration_cli <pinhole|fisheye> <cols> <rows> <square-size> "
-                     "<mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1] [low|high]\n";
+                     "<mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1] "
+                     "[low|high]\n";
         return 0;
     }
-    if (args.size() != 8 && args.size() != 9 && args.size()!=10)
+    if (args.size() != 8 && args.size() != 9 && args.size() != 10)
     {
         std::cerr << "Invalid arguments. Use calibration_cli --help\n";
         return 2;
@@ -164,13 +170,14 @@ int run(const std::vector<fs::path>& args)
         const auto options = parseOptions(args);
         auto engine = camcalib::makeCalibrationEngine();
         std::vector<fs::path> paths;
-        for (const auto& entry : fs::directory_iterator(options.inputDirectory))
+        for (const auto &entry : fs::directory_iterator(options.inputDirectory))
         {
             auto extension = entry.path().extension().u8string();
             std::transform(extension.begin(), extension.end(), extension.begin(),
                            [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-            if (entry.is_regular_file() && (extension == ".jpg" || extension == ".jpeg" ||
-                extension == ".png" || extension == ".bmp" || extension == ".tif" || extension == ".tiff"))
+            if (entry.is_regular_file() &&
+                (extension == ".jpg" || extension == ".jpeg" || extension == ".png" ||
+                 extension == ".bmp" || extension == ".tif" || extension == ".tiff"))
             {
                 paths.push_back(entry.path());
             }
@@ -185,33 +192,35 @@ int run(const std::vector<fs::path>& args)
             try
             {
                 auto image = readImage(paths[i]);
-                auto detection = valueOrThrow(engine->detect("image-" + std::to_string(i + 1), image, options.config));
-                views.push_back({detection.imageId, detection.imageSize, std::move(detection.corners)});
-                // 保留同一次读取的图像，避免标定后重新读图时文件已被外部替换。
+                auto detection = valueOrThrow(
+                    engine->detect("image-" + std::to_string(i + 1), image, options.config));
+                views.push_back(
+                    {detection.imageId, detection.imageSize, std::move(detection.corners)});
+                // Keep the exact images used for detection rather than reopening mutable files.
                 images.push_back(std::move(image));
                 acceptedPaths.push_back(paths[i]);
             }
-            catch (const std::exception& error)
+            catch (const std::exception &error)
             {
                 rejected.push_back(paths[i].filename().u8string() + ": " + error.what());
                 std::cerr << "Skipped " << rejected.back() << '\n';
             }
         }
         std::cout << "Detected " << views.size() << '/' << paths.size() << " images\n";
-        // 视图不足、混合分辨率等由正式算法接口拒绝，不静默缩放或剔除。
+        // Let the engine reject insufficient views and mixed resolutions explicitly.
         const auto solution = valueOrThrow(engine->calibrate(views, options.config));
         std::ostringstream summary;
         summary.imbue(std::locale::classic());
         summary << std::setprecision(17)
                 << "Example summary (not the application's calibration export format)\n"
                 << "model=" << args[1].u8string() << " image=" << solution.imageSize.width << 'x'
-                << solution.imageSize.height << " accepted=" << views.size() << " skipped=" << rejected.size()
-                << "\nboard=" << options.config.innerCols << 'x' << options.config.innerRows
-                << " square=" << options.config.squareSize << ' ' << args[5].u8string()
-                << "\nfield_of_view=" << options.preview.fieldOfView
+                << solution.imageSize.height << " accepted=" << views.size()
+                << " skipped=" << rejected.size() << "\nboard=" << options.config.innerCols << 'x'
+                << options.config.innerRows << " square=" << options.config.squareSize << ' '
+                << args[5].u8string() << "\nfield_of_view=" << options.preview.fieldOfView
                 << "\nOpenCV RMS (fitting data, px)=" << solution.openCvRmsPx
                 << "\nK=" << cv::Mat(solution.K) << "\nD=" << cv::Mat(solution.D) << '\n';
-        for (const auto& failure : rejected)
+        for (const auto &failure : rejected)
         {
             summary << "skipped: " << failure << '\n';
         }
@@ -227,38 +236,63 @@ int run(const std::vector<fs::path>& args)
         }
         for (std::size_t i = 0; i < images.size(); ++i)
         {
-            const auto preview = valueOrThrow(engine->undistort(images[i], solution, options.preview));
+            const auto preview =
+                valueOrThrow(engine->undistort(images[i], solution, options.preview));
             // Independent line fits on measured corners evaluate straightening, rather
             // than inferring image quality from calibration training RMS alone.
-            if(options.config.pattern==camcalib::PatternType::Checkerboard) {
-                auto lineRms=[&](const std::vector<cv::Point2f>& points) {
-                    double sum=0; int count=0;
-                    for(int direction=0;direction<2;++direction) {
-                        int lines=direction ? options.config.innerCols : options.config.innerRows;
-                        int length=direction ? options.config.innerRows : options.config.innerCols;
-                        for(int line=0;line<lines;++line) {
+            if (options.config.pattern == camcalib::PatternType::Checkerboard)
+            {
+                // Fit each row and column independently. The cross product with the
+                // unit line direction gives a perpendicular distance in image pixels.
+                auto lineRms = [&](const std::vector<cv::Point2f> &points) {
+                    double sum = 0;
+                    int count = 0;
+                    for (int direction = 0; direction < 2; ++direction)
+                    {
+                        int lines = direction ? options.config.innerCols : options.config.innerRows;
+                        int length =
+                            direction ? options.config.innerRows : options.config.innerCols;
+                        for (int line = 0; line < lines; ++line)
+                        {
                             std::vector<cv::Point2f> row;
-                            for(int j=0;j<length;++j) row.push_back(points[direction ? j*options.config.innerCols+line : line*options.config.innerCols+j]);
-                            cv::Vec4f fit; cv::fitLine(row,fit,cv::DIST_L2,0,0.01,0.01);
-                            for(auto p:row) {double distance=(p.x-fit[2])*fit[1]-(p.y-fit[3])*fit[0];sum+=distance*distance;++count;}
+                            for (int j = 0; j < length; ++j)
+                                row.push_back(
+                                    points[direction ? j * options.config.innerCols + line
+                                                     : line * options.config.innerCols + j]);
+                            cv::Vec4f fit;
+                            cv::fitLine(row, fit, cv::DIST_L2, 0, 0.01, 0.01);
+                            for (auto p : row)
+                            {
+                                double distance = (p.x - fit[2]) * fit[1] - (p.y - fit[3]) * fit[0];
+                                sum += distance * distance;
+                                ++count;
+                            }
                         }
                     }
-                    return std::sqrt(sum/count);
+                    return std::sqrt(sum / count);
                 };
                 std::vector<cv::Point2f> straight;
-                if(options.config.model==camcalib::LensModel::Fisheye)
-                    cv::fisheye::undistortPoints(solution.views[i].observed,straight,solution.K,cv::Mat(solution.D,true),cv::Matx33d::eye(),preview.newK);
-                else cv::undistortPoints(solution.views[i].observed,straight,solution.K,cv::Mat(solution.D,true),cv::Matx33d::eye(),preview.newK);
-                summary<<"corner-line RMS source/output (px)="<<lineRms(solution.views[i].observed)<<" / "<<lineRms(straight)<<'\n';
+                if (options.config.model == camcalib::LensModel::Fisheye)
+                    cv::fisheye::undistortPoints(solution.views[i].observed, straight, solution.K,
+                                                 cv::Mat(solution.D, true), cv::Matx33d::eye(),
+                                                 preview.newK);
+                else
+                    cv::undistortPoints(solution.views[i].observed, straight, solution.K,
+                                        cv::Mat(solution.D, true), cv::Matx33d::eye(),
+                                        preview.newK);
+                summary << "corner-line RMS source/output (px)="
+                        << lineRms(solution.views[i].observed) << " / " << lineRms(straight)
+                        << '\n';
             }
             const auto fileName = solution.views[i].imageId + "-undistorted.png";
             writePng(options.outputDirectory / fileName, preview.image);
-            summary << solution.views[i].imageId << " source=" << acceptedPaths[i].filename().u8string()
+            summary << solution.views[i].imageId
+                    << " source=" << acceptedPaths[i].filename().u8string()
                     << " output=" << fileName << "\nrvec=" << solution.views[i].rvec
-                    << " tvec_mm=" << solution.views[i].tvecMm
-                    << "\nnewK=" << cv::Mat(preview.newK) << '\n';
+                    << " tvec_mm=" << solution.views[i].tvecMm << "\nnewK=" << cv::Mat(preview.newK)
+                    << '\n';
         }
-        // 摘要只是示例的人类可读报告，正式 YAML/CSV 导出仍由 C 负责。
+        // This is a human-readable example report; application exporters own YAML/CSV.
         std::ofstream report(options.outputDirectory / "summary.txt", std::ios::binary);
         report << summary.str();
         report.close();
@@ -269,22 +303,23 @@ int run(const std::vector<fs::path>& args)
         std::cout << summary.str() << "Completed: " << options.outputDirectory.u8string() << '\n';
         return 0;
     }
-    catch (const std::exception& error)
+    catch (const std::exception &error)
     {
-        std::cerr << "Calibration example failed: " << error.what()
-                  << "\nIf output writing had started, inspect the new directory for partial files.\n";
+        std::cerr
+            << "Calibration example failed: " << error.what()
+            << "\nIf output writing had started, inspect the new directory for partial files.\n";
         return 1;
     }
 }
 } // namespace
 
 #ifdef _WIN32
-int wmain(int argc, wchar_t** argv)
+int wmain(int argc, wchar_t **argv)
 {
     return run(std::vector<fs::path>(argv, argv + argc));
 }
 #else
-int main(int argc, char** argv)
+int main(int argc, char **argv)
 {
     std::vector<fs::path> args;
     for (int i = 0; i < argc; ++i)

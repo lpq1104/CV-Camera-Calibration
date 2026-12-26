@@ -1,3 +1,5 @@
+// Start the Qt calibration application and connect project actions to the controller.
+
 #include "CalibrationController.hpp"
 #include "MainWindow.hpp"
 #include <QApplication>

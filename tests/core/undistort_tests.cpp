@@ -45,7 +45,7 @@ camcalib::UndistortResult run(const camcalib::ICalibrationEngine& engine,
 void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensModel model)
 {
     const auto solution = fixture(model);
-    // 使用非连续 ROI 验证行跨度；梯度图可直接检查采样位置，不需要生成临时照片。
+    // Verify row strides with a non-contiguous ROI; gradients expose sampling positions without temporary images.
     cv::Mat backing(500, 680, CV_8UC3, cv::Scalar::all(255));
     cv::Mat image = backing(cv::Rect(20, 10, 640, 480));
     for (int y = 0; y < image.rows; ++y)
@@ -66,7 +66,7 @@ void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
         require(cv::norm(image, before, cv::NORM_INF) == 0.0, "input image modified");
         require(output.newK(0, 0) > 0.0 && output.newK(1, 1) > 0.0, "invalid new K");
 
-        // 独立通过“输出像素 -> 归一化射线 -> 原模型投影”求原图坐标，检查映射方向。
+        // Independently map output pixels through normalized rays and the original projection model to verify mapping direction.
         int checked = 0;
         for (int y = 40; y < 480; y += 50)
         {
@@ -91,7 +91,7 @@ void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
                 const auto actual = output.image.at<cv::Vec3b>(y, x);
                 if (source.x >= 1.0 && source.x < 638.0 && source.y >= 1.0 && source.y < 478.0)
                 {
-                    // 容许梯度整数取整与双线性插值带来的不到一个灰度级误差。
+                    // Allow less than one intensity level of error from integer gradient rounding and bilinear interpolation.
                     require(std::abs(actual[0] - source.x / 4.0) < 1.5, "horizontal geometry");
                     require(std::abs(actual[1] - source.y / 3.0) < 1.5, "vertical geometry");
                     require(actual[2] == 100, "interior constant channel");
@@ -120,7 +120,7 @@ void testGeometry(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
     require(wide.newK(0, 0) <= narrow.newK(0, 0) + 1e-8, "field-of-view option ignored");
     require(cv::norm(cv::Mat(wide.newK), cv::Mat(narrow.newK)) > 0.1, "field-of-view has no effect");
 
-    // D 全零只表示没有该模型的附加畸变；鱼眼成像仍不是普通针孔成像。
+    // Zero D removes additional model distortion; fisheye projection still differs from pinhole projection.
     auto zeroDistortion = solution;
     std::fill(zeroDistortion.D.begin(), zeroDistortion.D.end(), 0.0);
     require(!run(engine, image, zeroDistortion, 0.0).image.empty(), "zero distortion rejected");

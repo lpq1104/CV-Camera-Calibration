@@ -1,3 +1,5 @@
+// Coordinate project requests, background calibration tasks and UI notifications.
+
 #include "CalibrationController.hpp"
 #include <QFile>
 #include <QFileInfo>

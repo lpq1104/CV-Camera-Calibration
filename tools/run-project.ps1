@@ -1,4 +1,4 @@
-param([switch]$BuildOnly, [switch]$Test, [string]$BuildDirectory = 'build/ui-adjustments')
+param([switch]$BuildOnly, [switch]$Test, [string]$BuildDirectory = 'build/windows')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $cmake = Join-Path $root '.local/cmake-3.28.6-windows-x86_64/bin/cmake.exe'

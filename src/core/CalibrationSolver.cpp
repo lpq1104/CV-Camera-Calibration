@@ -1,3 +1,5 @@
+// Validate observations and fit pinhole or fisheye intrinsics and board poses.
+
 #include "CalibrationSolver.hpp"
 
 #include <opencv2/calib3d.hpp>
@@ -12,26 +14,31 @@ namespace camcalib::detail
 {
 namespace
 {
-OperationError makeError(ErrorCode code, const std::string& message,
+OperationError makeError(ErrorCode code, const std::string &message,
                          std::optional<ImageId> imageId = std::nullopt,
-                         const std::string& detail = {})
+                         const std::string &detail = {})
 {
     return {code, message, std::move(imageId), detail};
 }
 
-// 校验配置并返回毫米边长；结果配置仍保留用户原始单位，避免重复换算。
-Outcome<double> validateConfig(const CalibrationConfig& config)
+// Validate configuration and convert board spacing to mm exactly once.
+// Keep the original display unit in the returned solution configuration.
+Outcome<double> validateConfig(const CalibrationConfig &config)
 {
-    if ((config.pattern!=PatternType::Checkerboard && config.pattern!=PatternType::AsymmetricCircles && config.pattern!=PatternType::SymmetricCircles) ||
-        (config.solver.radialCoefficients!=2 && config.solver.radialCoefficients!=3))
-        return makeError(ErrorCode::InvalidConfig,"Unsupported pattern or radial coefficient count");
+    if ((config.pattern != PatternType::Checkerboard &&
+         config.pattern != PatternType::AsymmetricCircles &&
+         config.pattern != PatternType::SymmetricCircles) ||
+        (config.solver.radialCoefficients != 2 && config.solver.radialCoefficients != 3))
+        return makeError(ErrorCode::InvalidConfig,
+                         "Unsupported pattern or radial coefficient count");
     if (config.model != LensModel::Pinhole && config.model != LensModel::Fisheye)
     {
         return makeError(ErrorCode::InvalidConfig, "不支持的镜头模型");
     }
 
     const auto pointCount = static_cast<std::int64_t>(config.innerCols) * config.innerRows;
-    if (config.innerCols < 3 || config.innerRows < 3 || pointCount > std::numeric_limits<int>::max())
+    if (config.innerCols < 3 || config.innerRows < 3 ||
+        pointCount > std::numeric_limits<int>::max())
     {
         return makeError(ErrorCode::InvalidConfig, "棋盘格内角点行列至少为 3，且总数不能溢出");
     }
@@ -60,8 +67,9 @@ Outcome<double> validateConfig(const CalibrationConfig& config)
     }
 
     const double squareSizeMm = config.squareSize * millimetersPerUnit;
-    const double maxCoordinate = squareSizeMm * (std::max(config.innerCols, config.innerRows) - 1) * (config.pattern==PatternType::AsymmetricCircles?2.0:1.0);
-    // 普通 calibrateCamera 使用 Point3f 物点；生成前检查范围，避免转换时溢出或下溢。
+    const double maxCoordinate = squareSizeMm * (std::max(config.innerCols, config.innerRows) - 1) *
+                                 (config.pattern == PatternType::AsymmetricCircles ? 2.0 : 1.0);
+    // Object points use float storage; reject coordinates that would overflow or underflow.
     if (!std::isfinite(maxCoordinate) || squareSizeMm < std::numeric_limits<float>::min() ||
         maxCoordinate > std::numeric_limits<float>::max())
     {
@@ -71,7 +79,9 @@ Outcome<double> validateConfig(const CalibrationConfig& config)
     return squareSizeMm;
 }
 
-std::optional<OperationError> validateViews(const std::vector<CalibrationView>& views, const CalibrationConfig& config)
+// Require complete, uniquely identified views at one resolution before fitting.
+std::optional<OperationError> validateViews(const std::vector<CalibrationView> &views,
+                                            const CalibrationConfig &config)
 {
     if (views.size() < 3)
     {
@@ -85,9 +95,9 @@ std::optional<OperationError> validateViews(const std::vector<CalibrationView>& 
         return makeError(ErrorCode::InvalidPoints, "标定输入的总点数超出支持范围");
     }
 
-    // 路径或数组下标都不能代替稳定 ID；同一次标定也不能混用分辨率。
+    // Stable IDs preserve view-to-pose mapping; mixed resolutions require different intrinsics.
     std::unordered_set<ImageId> ids;
-    for (const auto& view : views)
+    for (const auto &view : views)
     {
         if (view.imageId.empty())
         {
@@ -103,62 +113,68 @@ std::optional<OperationError> validateViews(const std::vector<CalibrationView>& 
         }
         if (view.imageSize != imageSize)
         {
-            return makeError(ErrorCode::ImageSizeMismatch, "一次标定不能混合不同分辨率", view.imageId);
+            return makeError(ErrorCode::ImageSizeMismatch, "一次标定不能混合不同分辨率",
+                             view.imageId);
         }
         if (view.observed.size() != pointCount)
         {
             return makeError(ErrorCode::InvalidPoints, "角点数量与棋盘格配置不一致", view.imageId);
         }
 
-        for (const auto& point : view.observed)
+        for (const auto &point : view.observed)
         {
-            if (!std::isfinite(point.x) || !std::isfinite(point.y) ||
-                point.x < 0.0f || point.y < 0.0f ||
-                point.x >= imageSize.width || point.y >= imageSize.height)
+            if (!std::isfinite(point.x) || !std::isfinite(point.y) || point.x < 0.0f ||
+                point.y < 0.0f || point.x >= imageSize.width || point.y >= imageSize.height)
             {
-                return makeError(ErrorCode::InvalidPoints, "观测角点包含非有限值或越界坐标", view.imageId);
+                return makeError(ErrorCode::InvalidPoints, "观测角点包含非有限值或越界坐标",
+                                 view.imageId);
             }
         }
 
-        // 用凸包面积排除坍缩或共线点集，这类输入无法提供有效的平面标定几何。
+        // A negligible convex hull rejects collapsed or collinear observations.
         std::vector<cv::Point2f> hull;
         cv::convexHull(view.observed, hull);
         if (hull.size() < 3 || cv::contourArea(hull) <= 1e-6)
         {
-            return makeError(ErrorCode::InvalidPoints, "角点退化为单点或直线，无法标定", view.imageId);
+            return makeError(ErrorCode::InvalidPoints, "角点退化为单点或直线，无法标定",
+                             view.imageId);
         }
     }
 
     return std::nullopt;
 }
 
-std::vector<cv::Point3f> makeBoard(const CalibrationConfig& config, double squareSizeMm)
+std::vector<cv::Point3f> makeBoard(const CalibrationConfig &config, double squareSizeMm)
 {
     std::vector<cv::Point3f> board;
     board.reserve(static_cast<std::size_t>(config.innerCols) * config.innerRows);
-    // 与检测点逐项对应：第 row 行、第 col 列为 (col*s, row*s, 0)，不可交换 x/y。
+    // Row-major board coordinates must match detector order, with all points on Z = 0.
+    // Asymmetric circle rows alternate a one-spacing horizontal offset: x = (2*c + r%2)*s.
     for (int row = 0; row < config.innerRows; ++row)
     {
         for (int col = 0; col < config.innerCols; ++col)
         {
-            board.emplace_back(static_cast<float>((config.pattern==PatternType::AsymmetricCircles ? 2*col+row%2 : col) * squareSizeMm),
-                               static_cast<float>(row * squareSizeMm), 0.0f);
+            board.emplace_back(
+                static_cast<float>(
+                    (config.pattern == PatternType::AsymmetricCircles ? 2 * col + row % 2 : col) *
+                    squareSizeMm),
+                static_cast<float>(row * squareSizeMm), 0.0f);
         }
     }
     return board;
 }
 
-bool isFinite(const cv::Vec3d& value)
+bool isFinite(const cv::Vec3d &value)
 {
     return std::isfinite(value[0]) && std::isfinite(value[1]) && std::isfinite(value[2]);
 }
 } // namespace
 
-Outcome<CalibrationSolution> solveCalibration(
-    const std::vector<CalibrationView>& views, const CalibrationConfig& config)
+Outcome<CalibrationSolution> solveCalibration(const std::vector<CalibrationView> &views,
+                                              const CalibrationConfig &config)
 {
     const auto checkedSize = validateConfig(config);
-    if (const auto* error = std::get_if<OperationError>(&checkedSize))
+    if (const auto *error = std::get_if<OperationError>(&checkedSize))
     {
         return *error;
     }
@@ -171,11 +187,11 @@ Outcome<CalibrationSolution> solveCalibration(
         }
 
         const auto board = makeBoard(config, std::get<double>(checkedSize));
-        // 每张图观察的是同一尺寸的平面棋盘格，但各自拥有独立的板到相机外参。
+        // Reuse the same planar target geometry; each view has its own board-to-camera pose.
         const std::vector<std::vector<cv::Point3f>> objectPoints(views.size(), board);
         std::vector<std::vector<cv::Point2f>> imagePoints;
         imagePoints.reserve(views.size());
-        for (const auto& view : views)
+        for (const auto &view : views)
         {
             imagePoints.push_back(view.observed);
         }
@@ -188,54 +204,75 @@ Outcome<CalibrationSolution> solveCalibration(
         const cv::TermCriteria criteria(cv::TermCriteria::COUNT | cv::TermCriteria::EPS,
                                         config.solver.maxIterations, config.solver.epsilon);
 
-        // 两种畸变模型必须成套使用对应的标定/重投影函数，不能只修改 D 的长度。
+        // Match fitting and projection APIs to the lens model.
+        // Pinhole D = [k1,k2,p1,p2,k3]; fisheye D = [k1,k2,k3,k4].
         double rms = 0.0;
         if (config.model == LensModel::Pinhole)
         {
-            rms = cv::calibrateCamera(objectPoints, imagePoints, views.front().imageSize,
-                                      cameraMatrix, distortion, rotations, translations,
-                                      (config.solver.radialCoefficients==2 ? cv::CALIB_FIX_K3 : 0) |
-                                      (config.solver.tangentialDistortion ? 0 : cv::CALIB_ZERO_TANGENT_DIST), criteria);
+            rms = cv::calibrateCamera(
+                objectPoints, imagePoints, views.front().imageSize, cameraMatrix, distortion,
+                rotations, translations,
+                (config.solver.radialCoefficients == 2 ? cv::CALIB_FIX_K3 : 0) |
+                    (config.solver.tangentialDistortion ? 0 : cv::CALIB_ZERO_TANGENT_DIST),
+                criteria);
         }
         else
         {
-            // 重新估计外参、检查病态条件并固定 skew，保持 v1 求解选项一致。
+            // Recompute extrinsics, reject ill-conditioned fits and enforce zero skew.
             const int flags = cv::fisheye::CALIB_RECOMPUTE_EXTRINSIC |
-                              cv::fisheye::CALIB_CHECK_COND |
-                              cv::fisheye::CALIB_FIX_SKEW;
-            try {
+                              cv::fisheye::CALIB_CHECK_COND | cv::fisheye::CALIB_FIX_SKEW;
+            try
+            {
                 rms = cv::fisheye::calibrate(objectPoints, imagePoints, views.front().imageSize,
-                    cameraMatrix, distortion, rotations, translations, flags, criteria);
-            } catch (const cv::Exception&) {
-                bool solved=false;
-                double best=std::numeric_limits<double>::infinity();
-                const auto size=views.front().imageSize;
-                // Retry initialization, retaining condition checks and all observations.
-                for (double scale : {0.25,0.5,0.75,1.0}) {
-                    cv::Mat k=(cv::Mat_<double>(3,3)<<size.width*scale,0,(size.width-1)*0.5,
-                        0,size.width*scale,(size.height-1)*0.5,0,0,1);
-                    cv::Mat d=cv::Mat::zeros(4,1,CV_64F);
-                    std::vector<cv::Vec3d> r,t;
-                    try {
-                        double error=cv::fisheye::calibrate(objectPoints,imagePoints,size,k,d,r,t,
-                            flags|cv::fisheye::CALIB_USE_INTRINSIC_GUESS,criteria);
-                        if(std::isfinite(error) && error<best && cv::checkRange(k) && cv::checkRange(d) &&
-                            k.at<double>(0,0)>0 && k.at<double>(1,1)>0) {
-                            best=error; cameraMatrix=k.clone(); distortion=d.clone(); rotations=r; translations=t; solved=true;
+                                             cameraMatrix, distortion, rotations, translations,
+                                             flags, criteria);
+            }
+            catch (const cv::Exception &)
+            {
+                bool solved = false;
+                double best = std::numeric_limits<double>::infinity();
+                const auto size = views.front().imageSize;
+                // If default initialization fails, try four focal-length seeds.
+                // Keep every observation and all condition checks; retain the lowest finite RMS.
+                for (double scale : {0.25, 0.5, 0.75, 1.0})
+                {
+                    cv::Mat k =
+                        (cv::Mat_<double>(3, 3) << size.width * scale, 0, (size.width - 1) * 0.5, 0,
+                         size.width * scale, (size.height - 1) * 0.5, 0, 0, 1);
+                    cv::Mat d = cv::Mat::zeros(4, 1, CV_64F);
+                    std::vector<cv::Vec3d> r, t;
+                    try
+                    {
+                        double error = cv::fisheye::calibrate(
+                            objectPoints, imagePoints, size, k, d, r, t,
+                            flags | cv::fisheye::CALIB_USE_INTRINSIC_GUESS, criteria);
+                        if (std::isfinite(error) && error < best && cv::checkRange(k) &&
+                            cv::checkRange(d) && k.at<double>(0, 0) > 0 && k.at<double>(1, 1) > 0)
+                        {
+                            best = error;
+                            cameraMatrix = k.clone();
+                            distortion = d.clone();
+                            rotations = r;
+                            translations = t;
+                            solved = true;
                         }
-                    } catch(const cv::Exception&) { }
+                    }
+                    catch (const cv::Exception &)
+                    {
+                        // A failed seed does not invalidate the remaining initialization attempts.
+                    }
                 }
-                if(!solved) throw;
-                rms=best;
+                if (!solved)
+                    throw;
+                rms = best;
             }
         }
 
-        // OpenCV 正常返回后仍检查数值，避免将 NaN、负焦距等无效结果交给界面。
+        // Successful API return alone does not guarantee finite intrinsics or valid poses.
         if (!std::isfinite(rms) || rms < 0.0 || !cv::checkRange(cameraMatrix) ||
             !cv::checkRange(distortion) || cameraMatrix.at<double>(0, 0) <= 0.0 ||
-            cameraMatrix.at<double>(1, 1) <= 0.0 ||
-            cameraMatrix.at<double>(2, 0) != 0.0 || cameraMatrix.at<double>(2, 1) != 0.0 ||
-            cameraMatrix.at<double>(2, 2) != 1.0 ||
+            cameraMatrix.at<double>(1, 1) <= 0.0 || cameraMatrix.at<double>(2, 0) != 0.0 ||
+            cameraMatrix.at<double>(2, 1) != 0.0 || cameraMatrix.at<double>(2, 2) != 1.0 ||
             distortion.total() != static_cast<std::size_t>(coefficientCount) ||
             rotations.size() != views.size() || translations.size() != views.size())
         {
@@ -243,7 +280,8 @@ Outcome<CalibrationSolution> solveCalibration(
         }
 
         CalibrationSolution solution;
-        solution.config = config; // 保留原显示单位；translations 已按物点单位输出为 mm。
+        solution.config =
+            config; // Preserve display units; translations inherit mm from the object points.
         solution.imageSize = views.front().imageSize;
         solution.K = cv::Matx33d(cameraMatrix);
         const cv::Mat flatDistortion = distortion.reshape(1, coefficientCount);
@@ -258,40 +296,46 @@ Outcome<CalibrationSolution> solveCalibration(
         {
             if (!isFinite(rotations[i]) || !isFinite(translations[i]))
             {
-                return makeError(ErrorCode::InvalidResult, "标定位姿包含非有限值", views[i].imageId);
+                return makeError(ErrorCode::InvalidResult, "标定位姿包含非有限值",
+                                 views[i].imageId);
             }
 
-            // 外参满足 X_camera = R * X_board + t；可见板点必须位于相机前方。
+            // Extrinsics satisfy X_camera = R * X_board + t; reject non-positive depth.
             cv::Matx33d rotationMatrix;
             cv::Rodrigues(rotations[i], rotationMatrix);
-            for (const auto& point : board)
+            for (const auto &point : board)
             {
-                const auto cameraPoint = rotationMatrix * cv::Vec3d(point.x, point.y, point.z) + translations[i];
+                const auto cameraPoint =
+                    rotationMatrix * cv::Vec3d(point.x, point.y, point.z) + translations[i];
                 if (!isFinite(cameraPoint) || cameraPoint[2] <= 0.0)
                 {
-                    return makeError(ErrorCode::InvalidResult, "求解的棋盘格不在相机前方", views[i].imageId);
+                    return makeError(ErrorCode::InvalidResult, "求解的棋盘格不在相机前方",
+                                     views[i].imageId);
                 }
             }
 
             std::vector<cv::Point2f> projected;
             if (config.model == LensModel::Pinhole)
             {
-                cv::projectPoints(board, rotations[i], translations[i], cameraMatrix, distortion, projected);
+                cv::projectPoints(board, rotations[i], translations[i], cameraMatrix, distortion,
+                                  projected);
             }
             else
             {
-                cv::fisheye::projectPoints(board, projected, rotations[i], translations[i], cameraMatrix, distortion);
+                cv::fisheye::projectPoints(board, projected, rotations[i], translations[i],
+                                           cameraMatrix, distortion);
             }
             if (projected.size() != board.size())
             {
                 return makeError(ErrorCode::InvalidResult, "重投影点数量不一致", views[i].imageId);
             }
-            for (const auto& point : projected)
+            for (const auto &point : projected)
             {
-                // 重投影可能因拟合误差越出图像，只要求有限；观测点则必须在图像内。
+                // Fitted projections may lie outside the image, but must remain finite.
                 if (!std::isfinite(point.x) || !std::isfinite(point.y))
                 {
-                    return makeError(ErrorCode::InvalidResult, "重投影包含非有限坐标", views[i].imageId);
+                    return makeError(ErrorCode::InvalidResult, "重投影包含非有限坐标",
+                                     views[i].imageId);
                 }
             }
 
@@ -299,14 +343,15 @@ Outcome<CalibrationSolution> solveCalibration(
                                       views[i].observed, std::move(projected)});
         }
 
-        // C 填入 resultId/inputRevision 并独立统计误差，算法层不依赖应用层或评估层。
+        // The application assigns result IDs/revisions and independently aggregates residuals.
         return solution;
     }
-    catch (const cv::Exception& exception)
+    catch (const cv::Exception &exception)
     {
-        // 业务提示与技术详情分开保存，避免 OpenCV 异常直接越过后台任务边界。
-        return makeError(ErrorCode::CalibrationFailed, "OpenCV 标定失败，请检查视图覆盖、点序和求解条件",
-                         std::nullopt, exception.what());
+        // Convert OpenCV exceptions to typed errors while preserving diagnostic details.
+        return makeError(ErrorCode::CalibrationFailed,
+                         "OpenCV 标定失败，请检查视图覆盖、点序和求解条件", std::nullopt,
+                         exception.what());
     }
 }
 } // namespace camcalib::detail

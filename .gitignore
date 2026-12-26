@@ -1,14 +1,29 @@
-# Local dependencies, build products, and personal settings
+# Local dependencies and build products
 .local/
-build/
-captures/
-data/camera/
+/build/
+/output/
+/captures/
+
+# Editors and personal configuration
+.vs/
+.vscode/
+.idea/
 CMakeUserPresets.json
 *.user
+
+# Compiler and CMake intermediates
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Testing/
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Download and script caches
 __pycache__/
-# Downloaded upstream images: keep acquisition scripts and provenance in Git.
-data/cvbook/**/*.jpg
-data/cvbook/**/*.png
+*.pyc
 *.part
+*.partial
 *.log
-.vs/

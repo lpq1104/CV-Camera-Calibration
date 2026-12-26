@@ -1,145 +1,188 @@
 # Camera Calibration
 
-最新状态见[文档索引](docs/README.md)与[项目检查](docs/状态与待办.md)。鱼眼实拍为 data/birdeye/actualdata 中 6 张，旧 45 张在备用子目录；normal 新增 3 张 board 图不属于旧实验。
+基于 C++17、OpenCV 和 Qt Widgets 的相机标定工具，提供桌面界面与命令行入口，支持 Windows 和 Linux。
 
-C++17 / OpenCV 4.10.0 / Qt Widgets 6.8.3 相机标定课程项目，目标平台 Windows + Ubuntu。
+## 功能
 
-当前可用：双模型算法与 CLI、基本桌面操作、后台算法、并排预览、YAML/CSV，以及含相对路径和缓存校验的项目保存恢复。历史 Windows 与 WSL Ubuntu 完整测试均 9/9 通过；2026-12-18 已在 build/demo-ready 重新构建并通过 Windows 9/9。项目菜单、路径规则及 normal 可重开样例见[项目保存恢复](docs/文件格式与保存恢复.md)；环境见[双系统记录](docs/构建与环境.md)，参数格式见[YAML/CSV 记录](docs/文件格式与保存恢复.md)。
+- 普通针孔与鱼眼镜头标定，支持棋盘格、对称圆点阵列和非对称圆点阵列。
+- 标定板检测、亚像素角点、逐图重投影误差与相机/标定板姿态可视化。
+- 原图与去畸变结果对比，支持缩放、平移和鱼眼视场调整。
+- YAML 参数、CSV 误差导出，以及 JSON 项目保存与恢复。
+- Windows 内置及 USB 摄像头预览、拍照和图片导入。
 
-normal 实拍验证已完成：13 张均检测成功，固定 10 张训练/3 张留出，Windows/Linux 实测结果与去畸变对比见[normal 实验记录](docs/普通相机实验.md)。纸张翘曲限制精度，不能将功能通过等同于高精度验收。
+核心算法不依赖 Qt，可单独编译和集成。
 
-实现说明见[应用架构](docs/应用架构.md)，剩余任务统一见[状态与待办](docs/状态与待办.md)。
+## 构建与运行
 
-## 整个项目一条命令构建运行
+### 依赖
 
-本机已安装项目专用 MSVC/OpenCV/Qt 依赖时，从根目录执行：
+| 依赖 | 配置 |
+|---|---|
+| 编译器 | 支持 C++17；Windows 使用 MSVC 2022，Linux 使用 GCC 或 Clang |
+| CMake | 3.28 或更新版本 |
+| OpenCV | 默认 4.10.0，需 core、imgproc、imgcodecs、calib3d |
+| Qt | 默认 6.8.3，需 Widgets；仅构建算法时可省略 |
+| Python | 3.10 或更新版本，仅 Windows 依赖下载脚本需要 |
+
+CMake 对 OpenCV 和 Qt 使用精确版本匹配。使用其他已安装版本时，分别设置 `CAMCALIB_OPENCV_VERSION` 和 `CAMCALIB_QT_VERSION`；依赖与应用应使用兼容的编译器和架构。
+
+### Windows
+
+安装 Visual Studio 2022 的 C++ 桌面开发工具、OpenCV 和 Qt MSVC x64 套件。将以下路径替换为实际安装位置，在仓库根目录执行：
+
+```powershell
+cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64 -DOpenCV_DIR="C:/opencv/build" -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/msvc2022_64" -DQT_SKIP_SETUP_DEPLOYMENT=ON
+cmake --build build/windows --config Release --parallel 4
+$env:PATH = "C:/Qt/6.8.3/msvc2022_64/bin;C:/opencv/build/x64/vc17/bin;$env:PATH"
+$env:QT_QPA_PLATFORM_PLUGIN_PATH = "C:/Qt/6.8.3/msvc2022_64/plugins/platforms"
+.\build\windows\Release\camera_calibration.exe
+```
+
+也可使用仓库提供的本地依赖布局：
+
+```text
+.local/
+  cmake-3.28.6-windows-x86_64/
+  opencv-4.10.0-install/
+  Qt/6.8.3/msvc2022_64/
+```
+
+`python tools/download-environment.py` 下载 CMake 和 OpenCV 源码，`tools/build-opencv.ps1` 编译安装 OpenCV；Qt 需另行安装到上述目录。下载地址和校验值保存在 `tools/environment-windows-lock.json`。
+
+依赖就绪后，一条命令构建并启动：
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1
-# 只编译并运行测试，不打开窗口：
+# 仅构建并运行测试
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1 -BuildOnly -Test
 ```
 
-正式程序为 build/ui-adjustments/Release/camera_calibration.exe，模拟演示为同目录 camera_calibration_ui_demo.exe。正式程序不加载模拟结果。界面“文件”菜单提供图片导入、移除和参与选择。
+脚本默认输出到 `build/windows/`，可通过 `-BuildDirectory` 指定其他目录。
 
-Ubuntu 24.04 已实测的发行版依赖方式（Ubuntu/WSL 终端执行）：
+### Ubuntu / Linux
+
+以下命令必须在 Ubuntu / Linux 的 Bash 终端中执行，不能直接粘贴到 Windows PowerShell 或 CMD。PowerShell 中的 Windows `sudo` 和 Linux 的 `sudo` 属于不同环境；出现“已在此计算机上禁用 Sudo”时，应先切换终端，无需启用 Windows Sudo。
+
+如果在 Windows 上使用 WSL，先在 PowerShell 中查看已安装的发行版并进入 Ubuntu（发行版名称以列表为准）：
+
+```powershell
+wsl --list --verbose
+wsl -d Ubuntu
+```
+
+进入 Ubuntu 后，先用 `cd` 切换到仓库根目录，再执行下方 Bash 命令。Windows 的 `D:\` 盘在默认 WSL 挂载配置下对应 `/mnt/d/`；包含空格的路径需加引号。若尚未安装 Ubuntu / WSL，请先按 [Microsoft WSL 安装说明](https://learn.microsoft.com/windows/wsl/install) 安装。Qt 桌面界面需要可用的图形环境，WSL 的要求参见 [Linux GUI 应用说明](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps)。
+
+如果只想在 Windows 本机运行，请使用上一节的 PowerShell 命令。
+
+在 Ubuntu / Linux 的 Bash 中使用发行版依赖：
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev qt6-base-dev-tools libopencv-dev fonts-noto-cjk x11-utils
-CAMCALIB_USE_DISTRO_DEPS=1 bash tools/run-project-linux.sh --test
+sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-dev qt6-base-dev-tools libopencv-dev fonts-noto-cjk
 CAMCALIB_USE_DISTRO_DEPS=1 bash tools/run-project-linux.sh --run
 ```
 
-实测 Linux 版本是 Qt 6.4.2、OpenCV 4.6.0；Windows 仍用 Qt 6.8.3、OpenCV 4.10.0。版本覆盖必须显式选择，默认 CMake 仍要求原固定版本。Linux 的固定版本源码依赖安装脚本 `tools/setup-linux.sh` 本次因下载慢未完成，不视为已验证安装路径。
+脚本通过 pkg-config 读取依赖版本，默认输出到 `build/linux/`。将 `--run` 替换为 `--test` 可运行测试，替换为 `--build-only` 可只编译。`CAMCALIB_BUILD_DIR` 和 `CAMCALIB_JOBS` 分别控制输出目录与并行数。
 
-自行提供原固定版本依赖时的通用构建入口：
+自行安装固定版本依赖时，可使用 `tools/setup-linux.sh`，或通过标准 CMake 命令指定位置：
 
 ```bash
-cmake -S . -B build/project -DOpenCV_DIR=/path/to/opencv -DCMAKE_PREFIX_PATH=/path/to/qt -DBUILD_TESTING=ON
+cmake -S . -B build/project -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/path/to/opencv-config -DCMAKE_PREFIX_PATH=/path/to/qt
 cmake --build build/project --parallel 4
-ctest --test-dir build/project --output-on-failure
-# 只构建无 Qt 算法：添加 -DCAMCALIB_BUILD_DESKTOP=OFF
+./build/project/camera_calibration
 ```
 
-## 开发文档
+### 构建选项
 
-从 [docs 索引](docs/README.md) 按主题阅读：[构建环境](docs/构建与环境.md)、[算法接口与 CLI](docs/算法与接口.md)、[应用架构](docs/应用架构.md)、[文件格式与恢复](docs/文件格式与保存恢复.md)。模拟界面另见 [UI 说明](src/ui/README.md)。
+| CMake 选项 | 默认值 | 用途 |
+|---|---|---|
+| `BUILD_TESTING` | `ON` | 构建并注册回归测试 |
+| `CAMCALIB_BUILD_DESKTOP` | `ON` | 构建 Qt 桌面应用 |
+| `CAMCALIB_CORE_EXAMPLES` | `ON` | 构建检测与标定 CLI 示例 |
+| `CAMCALIB_BUILD_DEMO` | `ON` | 构建模拟数据及相关示例/测试 |
+| `CAMCALIB_BUILD_UI_DEMO` | `ON` | 构建独立模拟界面 |
 
-## 目录与提交范围
+模拟程序 `camera_calibration_ui_demo` 使用固定模拟画布和结果，供界面开发使用；正式程序 `camera_calibration` 调用真实标定算法。
+
+## 使用方法
+
+1. 导入同一镜头、同一分辨率的图片，或在 Windows 使用 **Add Images → From Camera** 拍摄并导入。
+2. 选择镜头模型、标定板类型、内角点/圆心列数与行数，填写物理间距和单位。
+3. 运行检测，检查点集与图片状态，选择参与标定的图片。棋盘格的行列数指内角点数。
+4. 运行标定，查看内参、畸变参数、逐图误差与姿态，生成去畸变预览。
+5. 导出参数或误差，或保存项目以便重新打开。
+
+至少需要 3 张有效视图，实际采集应覆盖不同姿态和图像区域。单次训练 RMS 不能代表独立验证精度。不同分辨率的数据应分别标定。
+
+摄像头照片默认保存在工作目录的 `captures/`，也可在采集窗口选择其他位置。采集保持设备输出的原始分辨率；Linux 使用文件导入。
+
+### 命令行与独立算法库
+
+无需 Qt 时，可独立构建核心库及 CLI：
+
+```bash
+cmake -S src/core -B build/core -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/path/to/opencv-config
+cmake --build build/core --config Release --parallel 4
+```
 
 ```text
-src/contracts/        共用数据类型和控制器契约
-src/core/             A 算法与可独立使用的 CMake
-src/mock/             B/C 专用双模型固定模拟结果，与生产算法分离
-examples/             无 GUI 调用示例
-tests/core/           A 算法回归测试
-tools/                依赖/素材获取、构建与验证脚本
-data/                 数据说明、下载脚本、来源和校验清单
-docs/                 接口、环境、实现和验证记录
-.local/               本机 CMake/OpenCV 安装（忽略，不上传）
-build/                可再生成的构建缓存（忽略，不上传）
-.git/                 Git 历史、分支和远程信息（不手动修改）
+calibration_detect_cli <9x6-image>
+calibration_cli <pinhole|fisheye> <cols> <rows> <square-size> <mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1] [low|high]
 ```
 
-提交源码、CMake、脚本、文档和必要的数据说明。当前照片存放在 data/normal 和 data/birdeye，参数及替换计划见 data/README.md；旧 cvbook 下载方案已移除。不要提交 DLL/LIB/EXE、下载包、构建缓存、个人路径或 IDE 配置。仓库尚未设置项目许可证，不为第三方素材推断授权。
-
-## A 模块快速开始
-
-先按环境记录准备 MSVC 2022、固定 CMake 与 OpenCV：
-
-```powershell
-python tools/download-environment.py
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build-opencv.ps1
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/test-core.ps1
-```
-
-已安装 `.local/` 的本机直接执行最后一条即可。合成测试无需图片；旧 -Dataset 开关针对已移除的 cvbook 布局，不适用于当前数据。当前数据见 data/README.md。Debug 库尚未安装，当前使用 Release。执行策略参数只作用于该子进程。
-
-自行安装原固定版本依赖时可独立构建 A 模块；Ubuntu 发行版依赖可显式添加 `-DCAMCALIB_OPENCV_VERSION=4.6.0`：
+例如在 Linux 的独立构建中：
 
 ```bash
-cmake -S src/core -B build/core -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/your/opencv-config-directory -DBUILD_TESTING=ON
-cmake --build build/core --parallel 4
-ctest --test-dir build/core --output-on-failure
-build/core/calibration_detect_cli data/normal/1.jpg
+./build/core/calibration_cli pinhole 9 6 21.4 mm data/pinhole output/pinhole
+./build/core/calibration_cli fisheye 9 6 21.4 mm data/fisheye/captured output/fisheye 0.5 high
 ```
 
-## GitHub 协作与清理
+Windows 对应程序位于 `build/core/Release/`，运行前需将 OpenCV DLL 目录加入 `PATH`。CLI 扫描输入目录第一层的支持图片，输出目录必须尚不存在；输出包含去畸变 PNG 和 `summary.txt`。
 
-使用 feat/core-*、feat/ui-*、feat/io-* 分支；接口改动同时更新头文件、调用与文档。提交前 `git status --short`、`git diff --check`，确认未包含本机依赖或生成文件。本次整理不执行 commit/push，后续按组内仓库地址操作。
+## 目录结构
 
-上传前执行 `python tools/check-upload.py` 检查 Git 候选文件与文档链接。**不要网页拖入整个目录**：Git 忽略规则不会自动作用于网页上传，本机 `.local`、`build`、照片及 `.git` 都不应手动上传。正常 Git 提交会按忽略规则筛选。
+```text
+src/
+  contracts/       算法数据类型与 Qt 控制器接口
+  core/            检测、标定求解和去畸变
+  app/             状态模型、后台控制器、误差评估和文件存储
+  ui/              Qt 桌面界面、图像显示与摄像头采集
+  mock/            模拟数据
+  Main.cpp         正式应用入口
+resources/icons/   界面图标
+examples/          算法与模拟数据调用示例
+tests/             自动化回归测试源码
+tools/             构建、依赖安装与环境检查脚本
+data/              拍摄的标定图片
+```
 
-测试保留可复用测试源码和简明结果；临时叠加图、重复日志、下载压缩包和不用的依赖构建树检查后删除。保留已安装的 CMake/OpenCV、后续用于增量编译的 build/core、原始数据；需要重建依赖时重新运行下载/构建脚本。不要删除他人的实现、原始数据或修改 Git 元数据来清理工作区。
+## 开发接口与文件格式
 
-## 文件用途索引
+`calibration_core` 通过 `src/contracts/CalibrationContracts.hpp` 暴露 `ICalibrationEngine`，使用 `makeCalibrationEngine()` 创建实例。`detect()`、`calibrate()`、`undistort()` 同步执行，以 `Outcome<T>` 返回结果或 `OperationError`，不修改输入、不读写文件。
 
-下表覆盖项目自编源码、脚本、清单和文档。第三方安装文件、Git 内部文件和自动构建文件按所属目录管理，不逐项作为开发接口解释。
+- 图像坐标使用原图像素，左上为原点，x 向右、y 向下；物点按检测顺序逐行生成。
+- 方格/圆点间距支持 mm、cm、m；算法统一换算为毫米，外参表示标定板到相机的变换 `X_camera = R * X_board + t`。
+- `K` 为 3×3 double 内参矩阵；普通模型 `D=[k1,k2,p1,p2,k3]`，鱼眼 `D=[k1,k2,k3,k4]`，需配套使用对应模型 API。
+- 重投影 RMS 为全部二维点平方距离的均方根，单位 px；总体误差按点数汇总，不直接平均逐图 RMS。
+- 去畸变保持图像尺寸，返回独立缓冲和输出内参 `newK`；视场参数的 pinhole alpha 与 fisheye balance 具有各自的模型含义。
 
-| 位置/文件 | 用途 |
+桌面层由 `ProjectModel` 管理输入和结果状态，`CalibrationController` 调度后台任务，`MainWindow` 通过 `ControllerContract` 发送请求并消费只读快照。任务 ID 和输入修订号用于丢弃过期回调；GUI 更新在主线程进行。
+
+| 文件 | 用途 |
 |---|---|
-| README.md | 项目入口、运行方式和本索引 |
-| .gitignore | 忽略本机依赖、缓存、图片、日志和个人配置 |
-| .gitattributes | 统一文本换行，声明图片为二进制 |
-| docs/README.md | 按主题整理的构建、接口、应用、存储、实验与待办索引 |
-| docs/environment-windows-lock.json | 固定依赖版本、下载地址及 SHA-256 |
-| src/contracts/CalibrationContracts.hpp | 公共配置/结果/错误类型、算法接口与工厂声明 |
-| src/contracts/ControllerContract.hpp | B 请求操作、C 发布状态/结果的 Qt 抽象契约；不是控制器实现 |
-| src/core/CalibrationEngine.cpp | 创建真实引擎，实现检测并分派标定/去畸变调用 |
-| src/core/CalibrationSolver.hpp | 标定求解内部函数声明 |
-| src/core/CalibrationSolver.cpp | 配置/视图校验、物点生成、双模型求解和逐图重投影 |
-| src/core/Undistorter.hpp | 去畸变内部函数声明 |
-| src/core/Undistorter.cpp | 内参校验、新内参、双模型映射和重采样 |
-| CMakeLists.txt | 统一构建现有模块、正式应用和测试 |
-| src/Main.cpp | 正式桌面入口及文件菜单 |
-| src/app/ | 项目模型、修订/结果状态和正式控制器基础 |
-| src/contracts/CMakeLists.txt | 单一 Qt AUTOMOC 公共契约目标 |
-| src/core/CMakeLists.txt | 独立构建算法、示例和测试，也已接入根工程 |
-| src/mock/DemoData.hpp | 标明模拟身份的双模型数据包结构和工厂声明 |
-| src/mock/DemoData.cpp | 固定 ID、K/D、点集、匹配 RMS、预览画布和失败行生成 |
-| examples/detect.cpp | 单图 9×6 角点检测示例，输出原图角点坐标 |
-| examples/calibrate.cpp | 完整目录读图→检测→标定→摘要→去畸变命令行示例 |
-| examples/demo_data.cpp | B/C 无相机调用双模型模拟结果的最小示例 |
-| tests/core/detection_tests.cpp | 合成棋盘格检测、点序、内存与非法输入回归 |
-| tests/core/calibration_tests.cpp | 双模型参数恢复、单位、外参、重投影、噪声和异常回归 |
-| tests/core/undistort_tests.cpp | 去畸变几何采样、视场、内存和非法参数回归 |
-| tests/core/demo_data_tests.cpp | 双模型模拟结果的确定性、ID、点集与 RMS 一致性、独立缓冲检查 |
-| tests/core/render_cli_fixture.cpp | 为 CLI 测试渲染两类合成棋盘格图片 |
-| tests/core/cli_pipeline.cmake | 调用完整 CLI，核对输出/失败行为，清理成功测试生成物 |
-| tools/download-environment.py | 按版本锁下载并解压本机依赖，校验哈希 |
-| tools/build-opencv.ps1 | 用 MSVC 构建并安装项目专用 OpenCV |
-| tools/check-environment.ps1 | 构建并运行环境冒烟检查，清理成功检查的临时图片 |
-| tools/test-core.ps1 | 构建并运行算法/CLI 回归；可选真实候选数据检测，清理成功日志 |
-| tools/check-upload.py | 只读检查实际 Git 上传候选、生成文件/大文件、文档链接与 JSON 清单 |
-| tools/environment-check/CMakeLists.txt | 构建独立的无 Qt 环境检查程序 |
-| tools/environment-check/main.cpp | 验证 C++17、读图、角点和双模型 API 是否可调用 |
-| data/README.md | 当前照片设备、分组、尺寸与待确认事项 |
-| tests/app/project_tests.cpp | 状态/修订/结果失效、旧回调和正式控制器导入测试 |
-| tools/run-project.ps1 | 本机统一构建、可选测试和正式应用启动 |
+| YAML | OpenCV 格式的内参、畸变、位姿、观测点、重投影点及误差；可独立读取 |
+| CSV | 逐图误差，列为 `image_id,file_name,path_utf8,model,point_count,rms_px` |
+| `.camcalib.json` | 项目配置、图片引用、检测缓存与有效标定结果 |
 
-当前 normal 有原 13 张及新增 3 张 board 图片；actualdata 有 6 张鱼眼实拍，另有 45 张备用图。实拍鱼眼为 HF900、21.4 mm；当前以课堂演示和前端细化为优先，求解限制见状态与待办。
+项目文件不内嵌原始照片，图片路径尽可能相对项目文件保存；搬移项目时应保持目录关系。恢复时校验图片内容和缓存，输入变化会使对应缓存或结果失效。读取 YAML 用于查看参数，完整会话恢复使用 JSON 项目。字段定义以 `CalibrationSerializer` 和 `ProjectRepository` 为准。
 
-.local 保存本机 CMake、OpenCV 和 Qt 依赖，build 为可再生成的构建目录。src/app、src/ui 已存在；src/io、src/evaluation、resources 仍待后续实现，不能将规划目录当作已完成功能。
+## 测试与代码格式
 
-Windows 已支持本机及 USB 摄像头预览、拍照和批量导入，使用说明见[相机采集](docs/相机采集.md)。
+```bash
+# 单配置生成器（Ninja / Makefiles）
+ctest --test-dir build/project --output-on-failure
+# Visual Studio 多配置生成器
+ctest --test-dir build/windows -C Release --output-on-failure
+```
+
+`tests/core/` 覆盖检测、双模型标定、去畸变、模拟数据和 CLI 流程；`tests/app/` 覆盖项目状态、参数/项目存储、后台界面流程和摄像头文件操作。算法测试使用合成数据，不依赖实体相机；界面测试使用 Qt offscreen 平台。

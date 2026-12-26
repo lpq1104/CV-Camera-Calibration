@@ -1,3 +1,5 @@
+// Declare the camera capture dialog and atomic frame-saving helper.
+
 #pragma once
 #include <QDialog>
 #include <QImage>

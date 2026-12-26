@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $cmake)) { throw 'Project CMake 3.28.6 is not i
 if (-not (Test-Path -LiteralPath (Join-Path $opencvPrefix 'OpenCVConfig.cmake'))) {
     throw 'Project OpenCV 4.10.0 is not installed.'
 }
-if (-not $Image) { $Image = Join-Path $projectRoot 'data/cvbook/normal/0.jpg' }
+if (-not $Image) { $Image = Join-Path $projectRoot 'data/pinhole/1.jpg' }
 $Image = (Resolve-Path -LiteralPath $Image).Path
 & $cmake -S (Join-Path $PSScriptRoot 'environment-check') -B $build -G 'Visual Studio 17 2022' -A x64 "-DOpenCV_DIR=$opencvPrefix"
 if ($LASTEXITCODE -ne 0) { throw 'Environment check configure failed.' }
@@ -23,7 +23,7 @@ try {
     try {
         & (Join-Path $build 'Release/environment_check.exe') $Image
         if ($LASTEXITCODE -ne 0) { throw 'Environment runtime check failed.' }
-        # The old environment fixture image is disposable after a successful run.
+        # Remove the generated preview after a successful environment check.
         $preview = Join-Path $build 'environment-corners.png'
         if (Test-Path -LiteralPath $preview) { Remove-Item -LiteralPath $preview -Force }
     } finally { Pop-Location }

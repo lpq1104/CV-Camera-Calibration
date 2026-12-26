@@ -1,3 +1,5 @@
+// Validate calibration results and read or export parameter and error-report files.
+
 #include "CalibrationSerializer.hpp"
 #include "ErrorEvaluator.hpp"
 #include <QFile>

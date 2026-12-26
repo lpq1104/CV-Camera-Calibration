@@ -1,3 +1,5 @@
+// Declare the main calibration window, its widgets and controller integration.
+
 #pragma once
 
 #include "ControllerContract.hpp"

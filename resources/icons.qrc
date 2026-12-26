@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/tools">
+        <file alias="zoom-in">icons/zoom-in.png</file>
+        <file alias="zoom-out">icons/zoom-out.png</file>
+        <file alias="pan">icons/pan.png</file>
+    </qresource>
+</RCC>

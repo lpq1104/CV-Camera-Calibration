@@ -1,3 +1,5 @@
+// Implement the camera preview dialog and save captured frames for import.
+
 #include "CameraDialog.hpp"
 #include "CameraCapture.hpp"
 #include <QBuffer>
@@ -33,7 +35,7 @@ QString saveCameraFrame(const QImage& image,const QString& directory,QString* er
 
 CameraDialog::CameraDialog(QWidget* parent):QDialog(parent) {
     setWindowTitle(tr("从相机采集"));setObjectName("cameraDialog");resize(960,720);
-    directory_=QDir::current().absoluteFilePath("data/camera");
+    directory_=QDir::current().absoluteFilePath("captures");
     auto* layout=new QVBoxLayout(this);
     auto* bar=new QHBoxLayout;layout->addLayout(bar);
     bar->addWidget(new QLabel(tr("摄像头：")));

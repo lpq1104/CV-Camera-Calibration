@@ -1,3 +1,5 @@
+// Render calibration images and corner overlays with zoom and pan interaction.
+
 #include "ImageViewer.hpp"
 
 #include <QPainter>

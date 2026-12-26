@@ -17,7 +17,7 @@ void require(bool condition, const char* message)
     }
 }
 
-// 独立设定合成相机真值，用于验证参数恢复；不代表当前实拍照片的相机参数。
+// Define independent synthetic camera ground truth to verify parameter recovery, unrelated to the supplied photographs.
 const cv::Matx33d knownK(750.0, 0.0, 640.0, 0.0, 760.0, 480.0, 0.0, 0.0, 1.0);
 
 std::vector<double> knownDistortion(camcalib::LensModel model)
@@ -70,7 +70,7 @@ std::vector<cv::Point2f> projectKnown(camcalib::LensModel model,
 
 std::vector<camcalib::CalibrationView> makeViews(camcalib::LensModel model)
 {
-    // 生成具有不同距离、倾角和位置的视图，避免仅用正面姿态测试标定。
+    // Generate views at varied distances, tilts and positions to test calibration beyond frontal poses.
     std::vector<camcalib::CalibrationView> views;
     for (int i = 0; i < 16; ++i)
     {
@@ -95,7 +95,7 @@ camcalib::CalibrationSolution solve(const camcalib::ICalibrationEngine& engine,
 void testRecovery(const camcalib::ICalibrationEngine& engine, camcalib::LensModel model)
 {
     const auto views = makeViews(model);
-    // 同一块 30 mm 棋盘格分别以 mm/cm/m 输入，求解的平移仍须统一为 mm。
+    // Express the same 30 mm board in mm, cm and m; solved translations must always use mm.
     for (auto unit : {camcalib::LengthUnit::Millimeter,
                      camcalib::LengthUnit::Centimeter, camcalib::LengthUnit::Meter})
     {
@@ -133,11 +133,11 @@ void testRecovery(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
                 ++pointCount;
             }
         }
-        // 按所有点的平方残差计算 RMS，不使用逐图平均值或 L2/点数。
+        // Compute RMS from squared residuals across all points, rather than averaging per-view RMS or dividing L2 by point count.
         const double pointRms = std::sqrt(squaredError / pointCount);
         require(std::abs(pointRms - result.openCvRmsPx) < 1e-4, "RMS definition or projection model mismatch");
 
-        // 使用未参与拟合的合成位姿验证 K/D，避免只检查训练视图的残差。
+        // Validate K/D with synthetic poses excluded from fitting, beyond checking training-view residuals.
         const cv::Vec3d rotation(0.21, -0.28, 0.07);
         const cv::Vec3d translation(-150.0, -85.0, 590.0);
         std::vector<cv::Point2f> heldOut;
@@ -158,7 +158,7 @@ void testRecovery(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
                   << " independent_rms=" << pointRms << '\n';
     }
 
-    // 调整视图顺序后，ID 与外参仍须对应，且算法不得修改调用方观测点。
+    // Reordered views must preserve ID-to-pose correspondence and leave caller-owned observations unchanged.
     auto reordered = views;
     std::swap(reordered.front(), reordered.back());
     camcalib::CalibrationConfig config;
@@ -169,7 +169,7 @@ void testRecovery(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
             "input mutation or view mapping mismatch");
 
     auto noisy = views;
-    cv::RNG random(12345); // 固定随机种子，使带噪声测试可以重复验证。
+    cv::RNG random(12345); // Fix the random seed for reproducible noisy-input tests.
     for (auto& view : noisy)
     {
         for (auto& p : view.observed)
@@ -188,7 +188,7 @@ void testInvalidInput(const camcalib::ICalibrationEngine& engine)
     const auto validViews = makeViews(camcalib::LensModel::Pinhole);
     camcalib::CalibrationConfig validConfig;
     validConfig.squareSize = 30.0;
-    // 检查非法输入的错误类型及图片关联，不只检查“是否失败”。
+    // Check error types and associated image IDs for invalid inputs, beyond checking failure alone.
     auto expect = [&](const std::vector<camcalib::CalibrationView>& views,
                       const camcalib::CalibrationConfig& config, ErrorCode code,
                       std::optional<std::string> imageId = std::nullopt)

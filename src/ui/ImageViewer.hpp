@@ -1,3 +1,5 @@
+// Declare the interactive image viewer and its display and tool controls.
+
 #pragma once
 
 #include "CalibrationContracts.hpp"

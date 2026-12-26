@@ -9,7 +9,7 @@ int main() {
     try {
         auto engine = camcalib::makeCalibrationEngine();
         camcalib::CalibrationConfig config;
-        // 在内存中生成 10×7 方格，对应 9×6 内角点，测试不依赖下载照片。
+        // Generate a 10x7 board with 9x6 inner corners in memory so the test needs no downloaded photographs.
         cv::Mat board(360,480,CV_8UC1,cv::Scalar(255));
         for (int r=0;r<7;++r) for(int c=0;c<10;++c)
             if ((r+c)%2==0) cv::rectangle(board, {40+c*40,40+r*40,40,40}, cv::Scalar(0), cv::FILLED);
@@ -24,7 +24,7 @@ int main() {
                 require(std::holds_alternative<camcalib::DetectionResult>(result),"synthetic board failed");
                 const auto& d=std::get<camcalib::DetectionResult>(result);
                 require(d.imageId=="fixture" && d.imageSize==board.size() && d.corners.size()==54,"metadata/count");
-                // 对称棋盘格允许相差 180° 的合法点序，不能按像素 x/y 强行排序。
+                // Symmetric boards allow valid corner orders rotated by 180 degrees; do not force pixel x/y sorting.
                 for(std::size_t i=0;i<d.corners.size();++i) {
                     const auto p=d.corners[i];
                     const cv::Point2f forward(79.5f+40*(i%9),79.5f+40*(i/9));
@@ -48,11 +48,11 @@ int main() {
             require(std::get<camcalib::DetectionResult>(result).corners.size()==size_t(circlesConfig.innerRows*circlesConfig.innerCols),"circle count");
         }
         require(cv::norm(board,original,cv::NORM_INF)==0,"input modified");
-        // ROI 行跨度大于其宽度，用于检查非连续图像输入是否被正确处理。
+        // Use an ROI with a row stride larger than its width to verify non-contiguous image handling.
         cv::Mat padded(400,520,CV_8UC1,cv::Scalar(255));
         board.copyTo(padded(cv::Rect(20,20,480,360)));
         require(std::holds_alternative<camcalib::DetectionResult>(engine->detect("roi",padded(cv::Rect(20,20,480,360)),config)),"noncontiguous ROI");
-        // 失败也须返回可定位到图片的错误码和说明，不能只返回空点集。
+        // Failures must return an error code, description and image ID rather than only an empty point set.
         auto fail=[&](const cv::Mat& image, camcalib::ErrorCode code) {
             const auto result=engine->detect("bad",image,config);
             require(std::holds_alternative<camcalib::OperationError>(result),"expected error");
@@ -72,7 +72,7 @@ int main() {
         config.innerRows=6;config.model=static_cast<camcalib::LensModel>(99);fail(board,camcalib::ErrorCode::InvalidConfig);
         config.model=camcalib::LensModel::Pinhole;
         require(std::holds_alternative<camcalib::OperationError>(engine->detect("",board,config)),"empty id accepted");
-        // 检测不使用物理边长和求解器参数：尚未确认尺寸也应允许先检测。
+        // Detection does not use physical spacing or solver settings and must work before dimensions are confirmed.
         config.squareSize=std::numeric_limits<double>::quiet_NaN();config.solver.maxIterations=0;
         require(std::holds_alternative<camcalib::DetectionResult>(engine->detect("unknown-size",board,config)),"solver-only validation leaked into detection");
         std::cout<<"PASS: BGR/gray, both models, coordinates/order, ROI, input immutability, invalid inputs and missing/occluded board\n";

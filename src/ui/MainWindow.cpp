@@ -1,3 +1,5 @@
+// Build the calibration workspace and connect user actions, previews and result displays.
+
 #include "MainWindow.hpp"
 #include "ImageViewer.hpp"
 #include "CameraDialog.hpp"
@@ -375,8 +377,7 @@ MainWindow::MainWindow(ControllerContract& controller, bool simulated, QWidget* 
     fisheyeScale_->setToolTip(tr("鱼眼输出倍率：大于 1 放大，小于 1 保留更广视野；不改变标定参数。"));
     scaleColumn->addWidget(fisheyeScale_); scaleColumn->setAlignment(Qt::AlignVCenter); view->addLayout(scaleColumn);
     exportButton_ = largeButton(group("EXPORT"), "Export Camera\nParameters ▼", QStyle::SP_DialogApplyButton);
-    //exportButton_->setObjectName("exportCameraParameters");
-    //exportButton_->setMinimumWidth(145);
+    exportButton_->setObjectName("exportCameraParameters");
     auto* parameterMenu = new QMenu(exportButton_);
     auto* workspace = parameterMenu->addAction("Export Parameters to Workspace"); workspace->setObjectName("exportWorkspace");
     auto* matlab = parameterMenu->addAction("Generate MATLAB script"); matlab->setObjectName("generateMatlabScript");

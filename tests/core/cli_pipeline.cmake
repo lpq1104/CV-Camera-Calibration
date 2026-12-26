@@ -1,4 +1,4 @@
-# 目录由 CMake 固定在当前构建树内，只清理本测试生成的独立子目录。
+# CMake confines this directory to the current build tree; clean only this test-specific subdirectory.
 set(work "${BUILD_ROOT}/cli-pipeline-temporary")
 if(EXISTS "${work}")
     message(FATAL_ERROR "Previous failed test artifacts exist: ${work}; inspect before removal")
@@ -19,7 +19,7 @@ foreach(model pinhole fisheye)
     if(count LESS 3 OR NOT summary MATCHES "skipped: broken.png" OR NOT summary MATCHES "newK=")
         message(FATAL_ERROR "Incomplete outputs/skip report for ${model}")
     endif()
-    # 同样的参数再次运行必须拒绝覆盖已存在的输出目录。
+    # Running the same arguments again must refuse to overwrite the existing output directory.
     execute_process(COMMAND "${CLI}" "${model}" 9 6 30 mm "${work}/input/${model}"
         "${work}/output-${model}" RESULT_VARIABLE repeated OUTPUT_QUIET ERROR_QUIET)
     if(repeated EQUAL 0)

@@ -1,3 +1,5 @@
+// Define UI snapshots, request slots and signals shared by controllers and views.
+
 #pragma once
 #include "CalibrationContracts.hpp"
 #include <QObject>
@@ -11,7 +13,7 @@ struct ImageRow {
     std::optional<OperationError> detectionError;
     std::optional<double> rmsPx;
 };
-// C 发布的只读界面快照；B 根据 can* 字段启用操作，不自行维护另一套项目状态。
+// Read-only controller snapshot; the UI uses can* fields to enable available actions.
 struct ProjectSnapshot {
     Revision inputRevision = 0;
     CalibrationConfig config;
@@ -28,14 +30,14 @@ struct ProjectSnapshot {
     std::string projectPathUtf8;
 };
 using SnapshotPtr = std::shared_ptr<const ProjectSnapshot>;
-// 发布后生产者不得再修改图像缓冲；const cv::Mat 本身不能阻止底层数据被其他引用改写。
+// Producers must not modify published buffers; const cv::Mat cannot prevent writes through other references.
 using ResultPtr = std::shared_ptr<const CalibrationResult>;
 using ImagePtr = std::shared_ptr<const cv::Mat>;
 using DetectionPtr = std::shared_ptr<const DetectionResult>;
 enum class ExportKind { ParametersYaml, ErrorsCsv };
 
-// C 继承此类并实现所有请求槽；B 只通过这些请求和信号连接应用逻辑。
-// 公开请求和信号均在 GUI 线程处理，耗时算法由 C 转交后台 Worker。
+// Controllers implement request slots; the UI communicates through requests and signals.
+// Handle public requests/signals on the GUI thread and delegate algorithms to a worker.
 class ControllerContract : public QObject {
     Q_OBJECT
 public:
@@ -57,7 +59,7 @@ public slots:
     virtual void requestLoadProject(const QString& path) = 0;
     virtual void requestExport(const QString& path, ExportKind kind) = 0;
 signals:
-    // context 携带任务 ID 和输入版本；C 先过滤过期回调，再将结果发给 B。
+    // Task IDs and input revisions let the controller discard stale worker callbacks.
     void stateChanged(camcalib::SnapshotPtr snapshot);
     void progressChanged(camcalib::ProgressInfo progress);
     void detectionReady(camcalib::TaskContext context, camcalib::DetectionPtr detection);
@@ -74,7 +76,7 @@ signals:
 };
 } // namespace camcalib
 
-// 声明队列传参类型；实际跨线程使用前，还需由 C 注册相应元类型。
+// Declare queued payload types; register them before their first cross-thread use.
 Q_DECLARE_METATYPE(camcalib::TaskContext)
 Q_DECLARE_METATYPE(camcalib::ProgressInfo)
 Q_DECLARE_METATYPE(camcalib::OperationError)

@@ -35,7 +35,7 @@ int generate(const fs::path& root)
                 cv::undistortPoints(pixels, rays, camera, cv::Mat::zeros(5, 1, CV_64F));
             }
 
-            // 从相机射线与棋盘格平面的交点直接渲染图片，不使用检测器生成角点输入。
+            // Render images directly from camera-ray intersections with the board plane, without detector-generated corner inputs.
             for (int i = 0; i < 10; ++i)
             {
                 cv::Matx33d rotation;
@@ -73,7 +73,7 @@ int generate(const fs::path& root)
                     throw std::runtime_error("Cannot write fixture image");
                 }
             }
-            // 伪图片用于验证逐文件失败记录，不应中断其他有效图片的流程。
+            // Use an invalid image to verify per-file failure reporting while valid images continue through the pipeline.
             std::ofstream(folder / "broken.png") << "not an image";
         }
         return 0;

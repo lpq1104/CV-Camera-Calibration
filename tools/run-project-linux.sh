@@ -9,7 +9,7 @@ if [[ "${CAMCALIB_USE_DISTRO_DEPS:-0}" == 1 ]]; then
     dependency_args=("-DCAMCALIB_OPENCV_VERSION=$(pkg-config --modversion opencv4)" "-DCAMCALIB_QT_VERSION=$(pkg-config --modversion Qt6Core)")
 else
     if [[ ! -f "$prefix/opencv-4.10.0/lib/cmake/opencv4/OpenCVConfig.cmake" || ! -f "$prefix/qt-6.8.3/lib/cmake/Qt6/Qt6Config.cmake" ]]; then
-        echo 'Fixed dependencies missing; install them first or set CAMCALIB_USE_DISTRO_DEPS=1 for the validated Ubuntu package mode.' >&2
+        echo 'Fixed dependencies missing; install them first or set CAMCALIB_USE_DISTRO_DEPS=1 to use distribution packages.' >&2
         exit 1
     fi
     dependency_args=("-DCAMCALIB_OPENCV_VERSION=4.10.0" "-DCAMCALIB_QT_VERSION=6.8.3" "-DOpenCV_DIR=$prefix/opencv-4.10.0/lib/cmake/opencv4" "-DCMAKE_PREFIX_PATH=$prefix/qt-6.8.3")

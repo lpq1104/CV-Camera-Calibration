@@ -1,3 +1,5 @@
+// Implement interactive reprojection-error and board-pose plots for calibration results.
+
 #pragma once
 #include "CalibrationContracts.hpp"
 #include <QWidget>

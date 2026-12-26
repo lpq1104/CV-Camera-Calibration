@@ -1,3 +1,5 @@
+// Declare calibration documents and serialization, validation and export operations.
+
 #pragma once
 #include "CalibrationContracts.hpp"
 #include <QString>

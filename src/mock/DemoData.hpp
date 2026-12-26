@@ -1,10 +1,12 @@
+// Define the demo-data bundle and its synthetic calibration-data factory.
+
 #pragma once
 
 #include "CalibrationContracts.hpp"
 
 namespace camcalib::demo
 {
-// 仅供 B/C 联调的模拟数据；画布不是实拍图，不应送入真实角点检测。
+// Simulated data for UI development and tests; canvases are not detector inputs.
 struct DemoData
 {
     bool simulated = true;
@@ -12,7 +14,7 @@ struct DemoData
     std::string banner;
     CalibrationResult result;
     std::vector<ImageRecord> images;
-    std::vector<cv::Mat> canvases; // 与 images 同序，每次工厂调用都创建独立缓冲。
+    std::vector<cv::Mat> canvases; // Match images order; each factory call creates independent buffers.
     std::vector<DetectionResult> detections;
     OperationError detectionFailure;
 };
