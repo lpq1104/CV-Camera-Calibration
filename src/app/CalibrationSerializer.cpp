@@ -55,7 +55,7 @@ Outcome<Success> CalibrationSerializer::validate(const CalibrationDocument& doc)
         for(double x:s.K.val) require(finite(x),"non-finite K");
         require(s.K(0,0)>0 && s.K(1,1)>0 && s.K(0,1)==0 && s.K(1,0)==0 && s.K(2,0)==0 && s.K(2,1)==0 && s.K(2,2)==1,"invalid K");
         require(s.D.size()==(c.model==LensModel::Pinhole?5u:4u),"D length/model mismatch"); for(double x:s.D)require(finite(x),"non-finite D");
-        require(finite(s.openCvRmsPx) && s.openCvRmsPx>=0 && s.views.size()>=3,"invalid RMS/views");
+        require(finite(s.openCvRmsPx) && s.openCvRmsPx>=0 && s.views.size()>=2,"invalid RMS/views");
         std::set<ImageId> ids;
         for(const auto& v:s.views) {
             require(ids.insert(v.imageId).second && !v.imageId.empty(),"duplicate/missing image ID");

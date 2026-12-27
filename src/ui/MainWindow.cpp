@@ -430,7 +430,7 @@ MainWindow::MainWindow(ControllerContract& controller, bool simulated, QWidget* 
         if (!calibrateAfterDetection_ || controller_.snapshot()->busy) return;
         calibrateAfterDetection_ = false;
         if (controller_.snapshot()->canCalibrate) controller_.requestCalibrate();
-        else showMessage(tr("至少需要三张同尺寸、成功检测的图片和正数方格边长，请检查检测结果。"), true);
+        else showMessage(tr("至少需要两张同尺寸、成功检测的图片和正数方格边长，请检查检测结果。"), true);
     });
     connect(cancelButton_, &QPushButton::clicked, this, [this] {
         calibrateAfterDetection_ = false;
@@ -795,7 +795,7 @@ void MainWindow::showSnapshot(SnapshotPtr snapshot)
         [](const ImageRow& row) { return row.record.selected; }) : 0;
     calibrateButton_->setEnabled(idle && (snapshot_->canCalibrate ||
         (selectedCount>=3 && snapshot_->config.squareSize>0)));
-    calibrateButton_->setToolTip(tr("至少添加三张不同姿态、同尺寸的有效图片并设置正数边长；单张图片可使用 Detect Corners 查看角点与坐标轴。"));
+    calibrateButton_->setToolTip(tr("至少添加两张不同姿态、同尺寸的有效图片并设置正数边长；单张图片可使用 Detect Corners 查看角点与坐标轴。"));
     cancelButton_->setEnabled(snapshot_ && snapshot_->canCancel);
     undistortButton_->setEnabled(idle && snapshot_->state == AppState::ResultValid && !snapshot_->images.empty());
     fisheyeScale_->setEnabled(idle && snapshot_->config.model==LensModel::Fisheye && undistortButton_->isChecked());

@@ -48,7 +48,7 @@ void ProjectModel::refresh() {
     }
     state_.busy = task_.has_value();
     state_.canDetect = !state_.busy && selected > 0;
-    state_.canCalibrate = !state_.busy && successful >= 3 && uniform && state_.config.squareSize > 0;
+    state_.canCalibrate = !state_.busy && successful >= 2 && uniform && state_.config.squareSize > 0;
     state_.canExport = !state_.busy && result_ && result_->solution.inputRevision == state_.inputRevision;
     state_.canCancel = state_.busy && stage_ == Stage::Detect;
     state_.canSave = !state_.busy;
@@ -131,7 +131,7 @@ Outcome<TaskContext> ProjectModel::beginTask(Stage stage) {
         return error(ErrorCode::InvalidConfig, "该入口只管理检测和标定任务");
     if (stage == Stage::Detect && !state_.canDetect) return error(ErrorCode::InvalidImage, "请先选择图片");
     if (stage == Stage::Calibrate && !state_.canCalibrate)
-        return error(ErrorCode::InsufficientViews, "需要合法边长和至少三张同尺寸、选中且检测成功的图片");
+        return error(ErrorCode::InsufficientViews, "需要合法边长和至少两张同尺寸、选中且检测成功的图片");
     if (stage == Stage::Undistort && !state_.canExport)
         return error(ErrorCode::StaleResult, "需要当前有效标定结果");
     task_ = TaskContext{++nextTask_, state_.inputRevision};

@@ -23,7 +23,7 @@ void lifecycle(LensModel lens) {
     config.model = lens; config.squareSize = 21.4;
     ok(model.setConfig(config));
     std::vector<ImageRecord> images;
-    for (int i = 0; i < 3; ++i) images.push_back({"id" + std::to_string(i), "fixture" + std::to_string(i), {640,480}});
+    for (int i = 0; i < 2; ++i) images.push_back({"id" + std::to_string(i), "fixture" + std::to_string(i), {640,480}});
     ok(model.addImages(images));
     auto old = model.snapshot();
     fails(model.addImages(images), ErrorCode::DuplicateImageId);
@@ -55,7 +55,7 @@ void lifecycle(LensModel lens) {
         result.errors.perView.push_back({image.imageId,54,0.5});
     }
     ok(model.finishTask(detect));
-    require(model.snapshot()->canCalibrate, "three detections should permit calibration");
+    require(model.snapshot()->canCalibrate, "two detections should permit calibration");
     auto solve = std::get<TaskContext>(model.beginTask(Stage::Calibrate));
     auto invalid = result;
     invalid.solution.views[1].imageId = "id0";
@@ -72,6 +72,8 @@ void lifecycle(LensModel lens) {
     ok(model.setSelected("id0", false));
     require(!model.result() && !model.snapshot()->canExport && !model.snapshot()->images[0].rmsPx, "selection must invalidate result/RMS");
     require(valid->canExport && valid->images[0].rmsPx.has_value(), "old snapshot mutated");
+    require(!model.snapshot()->canCalibrate, "one selected detection must not permit calibration");
+    fails(model.beginTask(Stage::Calibrate), ErrorCode::InsufficientViews);
     fails(model.acceptResult(solve, result), ErrorCode::StaleResult);
     ok(model.setSelected("id0", true));
     result.solution.K(0,0) = 400;

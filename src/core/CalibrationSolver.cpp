@@ -83,9 +83,9 @@ Outcome<double> validateConfig(const CalibrationConfig &config)
 std::optional<OperationError> validateViews(const std::vector<CalibrationView> &views,
                                             const CalibrationConfig &config)
 {
-    if (views.size() < 3)
+    if (views.size() < 2)
     {
-        return makeError(ErrorCode::InsufficientViews, "至少需要 3 张完整有效的标定视图");
+        return makeError(ErrorCode::InsufficientViews, "至少需要 2 张完整有效的标定视图");
     }
 
     const cv::Size imageSize = views.front().imageSize;

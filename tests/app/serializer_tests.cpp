@@ -15,7 +15,7 @@ CalibrationDocument fixture(LensModel model){
     CalibrationDocument d;auto& s=d.result.solution;s.resultId="result-1";s.inputRevision=std::numeric_limits<Revision>::max();
     s.config.model=model;s.config.squareSize=2.14;s.config.unit=LengthUnit::Centimeter;s.imageSize={640,480};
     s.K={400,0,320,0,410,240,0,0,1};s.D.resize(model==LensModel::Pinhole?5:4);s.openCvRmsPx=0.5;
-    for(int i=0;i<3;++i){ViewProjection v;v.imageId="id-"+std::to_string(i);v.rvec={0.1,0.2,0.3};v.tvecMm={10,20,500};
+    for(int i=0;i<2;++i){ViewProjection v;v.imageId="id-"+std::to_string(i);v.rvec={0.1,0.2,0.3};v.tvecMm={10,20,500};
         for(int r=0;r<6;++r)for(int c=0;c<9;++c){v.observed.emplace_back(100+c*12.f,100+r*12.f);v.projected.emplace_back(100.5f+c*12.f,100+r*12.f);}
         s.views.push_back(v);d.imagePathsUtf8[v.imageId]="/测试 路径/图,\""+std::to_string(i)+".png";
     }
@@ -33,6 +33,7 @@ int main(int argc,char** argv){QCoreApplication app(argc,argv);try{
         check(loaded.result.solution.config.highDistortion,"detection level lost on roundtrip");
         check(loaded.result.solution.config.pattern==PatternType::AsymmetricCircles && loaded.result.solution.config.solver.radialCoefficients==2 && !loaded.result.solution.config.solver.tangentialDistortion,"pattern/options lost on roundtrip");
         check(loaded.result.solution.K==original.result.solution.K && loaded.result.solution.D==original.result.solution.D,"matrix roundtrip");
+        check(loaded.result.solution.views.size()==2,"two-view roundtrip lost views");
         check(loaded.result.solution.inputRevision==std::numeric_limits<Revision>::max(),"revision precision loss");
         check(loaded.result.solution.config.unit==LengthUnit::Centimeter && loaded.result.solution.config.squareSize==2.14,"units lost");
         check(loaded.imagePathsUtf8==original.imagePathsUtf8 && loaded.result.solution.views[0].observed==original.result.solution.views[0].observed,"paths/points lost");
@@ -53,6 +54,9 @@ int main(int argc,char** argv){QCoreApplication app(argc,argv);try{
         check(std::holds_alternative<OperationError>(CalibrationSerializer::load(bad)),"NaN read accepted");
         invalid=original;invalid.result.errors.overallRmsPx=9;check(std::holds_alternative<OperationError>(CalibrationSerializer::exportCsv(csv,invalid)),"incorrect statistics accepted");
         invalid=original;invalid.result.solution.views[1].imageId="id-0";check(std::holds_alternative<OperationError>(CalibrationSerializer::validate(invalid)),"duplicate image accepted");
+        invalid=original;invalid.result.solution.views.resize(1);
+        invalid.imagePathsUtf8.erase("id-1");invalid.result.errors=value(evaluateErrors(invalid.result.solution.views));
+        check(std::holds_alternative<OperationError>(CalibrationSerializer::validate(invalid)),"single-view result accepted");
         value(CalibrationSerializer::save(path,original));check(bytes(path)==preserved,"replacement differs");
     }
     write(bad,"not yaml: [broken");check(std::holds_alternative<OperationError>(CalibrationSerializer::load(bad)),"corrupt file accepted");

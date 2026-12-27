@@ -182,6 +182,22 @@ void testRecovery(const camcalib::ICalibrationEngine& engine, camcalib::LensMode
     require(noisyResult.openCvRmsPx > 0.05 && noisyResult.openCvRmsPx < 0.3, "noisy solve RMS");
 }
 
+void testTwoViews(const camcalib::ICalibrationEngine& engine, camcalib::LensModel model)
+{
+    const auto views = makeViews(model);
+    camcalib::CalibrationConfig config;
+    config.model = model;
+    config.squareSize = 30.0;
+    // Two distinct tilts must reach the solver and recover the synthetic camera.
+    const auto result = solve(engine, {views[0], views[9]}, config);
+    require(result.views.size() == 2, "two-view solve lost observations");
+    require(result.views[0].imageId == views[0].imageId &&
+            result.views[1].imageId == views[9].imageId, "two-view ID mapping mismatch");
+    require(result.openCvRmsPx < 0.001, "two-view synthetic RMS too large");
+    require(cv::norm(cv::Mat(result.K), cv::Mat(knownK), cv::NORM_INF) < 0.1,
+            "two-view intrinsic recovery");
+}
+
 void testInvalidInput(const camcalib::ICalibrationEngine& engine)
 {
     using camcalib::ErrorCode;
@@ -200,7 +216,7 @@ void testInvalidInput(const camcalib::ICalibrationEngine& engine)
     };
 
     expect({}, validConfig, ErrorCode::InsufficientViews);
-    expect({validViews[0], validViews[1]}, validConfig, ErrorCode::InsufficientViews);
+    expect({validViews[0]}, validConfig, ErrorCode::InsufficientViews);
     for (double size : {0.0, -1.0, std::numeric_limits<double>::quiet_NaN(),
                         std::numeric_limits<double>::infinity(), 1e-300, 1e300})
     {
@@ -269,6 +285,8 @@ int main()
         const auto engine = camcalib::makeCalibrationEngine();
         testRecovery(*engine, camcalib::LensModel::Pinhole);
         testRecovery(*engine, camcalib::LensModel::Fisheye);
+        testTwoViews(*engine, camcalib::LensModel::Pinhole);
+        testTwoViews(*engine, camcalib::LensModel::Fisheye);
         testInvalidInput(*engine);
         std::cout << "PASS: both models, mm/cm/m, poses, projections, noisy/held-out synthetic data, invalid inputs\n";
         return 0;
