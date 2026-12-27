@@ -1,35 +1,35 @@
 # Camera Calibration
 
-基于 C++17、OpenCV 和 Qt Widgets 的相机标定工具，提供桌面界面与命令行入口，支持 Windows 和 Linux。
+A camera calibration tool built with C++17, OpenCV, and Qt Widgets, providing desktop and command-line interfaces with support for Windows and Linux.
 https://cslinzhang.github.io/home/CV/Projects/camcalib.htm
 
-## 功能
+## Features
 
-- 普通针孔与鱼眼镜头标定，支持棋盘格、对称圆点阵列和非对称圆点阵列。
-- 标定板检测、亚像素角点、逐图重投影误差与相机/标定板姿态可视化。
-- 原图与去畸变结果对比，支持缩放、平移和鱼眼视场调整。
-- YAML 参数、CSV 误差导出，以及 JSON 项目保存与恢复。
-- Windows 内置及 USB 摄像头预览、拍照和图片导入。
+- Standard pinhole and fisheye lens calibration, supporting checkerboards, symmetric circle grids, and asymmetric circle grids.
+- Calibration target detection, subpixel corners, per-image reprojection errors, and camera/calibration target pose visualization.
+- Comparison of original and undistorted images, with zooming, panning, and fisheye field-of-view adjustment.
+- YAML parameter export, CSV error export, and JSON project saving and restoration.
+- Preview, image capture, and image import for built-in and USB cameras on Windows.
 
-核心算法不依赖 Qt，可单独编译和集成。
+The core algorithms do not depend on Qt and can be built and integrated independently.
 
-## 构建与运行
+## Building and Running
 
-### 依赖
+### Dependencies
 
-| 依赖 | 配置 |
+| Dependency | Configuration |
 |---|---|
-| 编译器 | 支持 C++17；Windows 使用 MSVC 2022，Linux 使用 GCC 或 Clang |
-| CMake | 3.28 或更新版本 |
-| OpenCV | 默认 4.10.0，需 core、imgproc、imgcodecs、calib3d |
-| Qt | 默认 6.8.3，需 Widgets；仅构建算法时可省略 |
-| Python | 3.10 或更新版本，仅 Windows 依赖下载脚本需要 |
+| Compiler | C++17 support; MSVC 2022 on Windows, GCC or Clang on Linux |
+| CMake | 3.28 or later |
+| OpenCV | 4.10.0 by default; requires core, imgproc, imgcodecs, and calib3d |
+| Qt | 6.8.3 by default; requires Widgets; optional when building only the algorithms |
+| Python | 3.10 or later; required only for the Windows dependency download script |
 
-CMake 对 OpenCV 和 Qt 使用精确版本匹配。使用其他已安装版本时，分别设置 `CAMCALIB_OPENCV_VERSION` 和 `CAMCALIB_QT_VERSION`；依赖与应用应使用兼容的编译器和架构。
+CMake requires exact version matches for OpenCV and Qt. To use other installed versions, set `CAMCALIB_OPENCV_VERSION` and `CAMCALIB_QT_VERSION`, respectively; dependencies and the application should use compatible compilers and architectures.
 
 ### Windows
 
-安装 Visual Studio 2022 的 C++ 桌面开发工具、OpenCV 和 Qt MSVC x64 套件。将以下路径替换为实际安装位置，在仓库根目录执行：
+Install the Desktop development with C++ tools in Visual Studio 2022, OpenCV, and the Qt MSVC x64 kit. Replace the paths below with the actual installation locations and run the following commands from the repository root:
 
 ```powershell
 cmake -S . -B build/windows -G "Visual Studio 17 2022" -A x64 -DOpenCV_DIR="C:/opencv/build" -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/msvc2022_64" -DQT_SKIP_SETUP_DEPLOYMENT=ON
@@ -39,7 +39,7 @@ $env:QT_QPA_PLATFORM_PLUGIN_PATH = "C:/Qt/6.8.3/msvc2022_64/plugins/platforms"
 .\build\windows\Release\camera_calibration.exe
 ```
 
-也可使用仓库提供的本地依赖布局：
+You can also use the local dependency layout provided by the repository:
 
 ```text
 .local/
@@ -48,34 +48,34 @@ $env:QT_QPA_PLATFORM_PLUGIN_PATH = "C:/Qt/6.8.3/msvc2022_64/plugins/platforms"
   Qt/6.8.3/msvc2022_64/
 ```
 
-`python tools/download-environment.py` 下载 CMake 和 OpenCV 源码，`tools/build-opencv.ps1` 编译安装 OpenCV；Qt 需另行安装到上述目录。下载地址和校验值保存在 `tools/environment-windows-lock.json`。
+`python tools/download-environment.py` downloads CMake and the OpenCV source code, and `tools/build-opencv.ps1` builds and installs OpenCV; Qt must be installed separately in the directory shown above. Download URLs and checksums are stored in `tools/environment-windows-lock.json`.
 
-依赖就绪后，一条命令构建并启动：
+Once the dependencies are ready, build and launch with a single command:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1
-# 仅构建并运行测试
+# Build and run tests only
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/run-project.ps1 -BuildOnly -Test
 ```
 
-脚本默认输出到 `build/windows/`，可通过 `-BuildDirectory` 指定其他目录。
+The script outputs to `build/windows/` by default. Use `-BuildDirectory` to specify another directory.
 
 ### Ubuntu / Linux
 
-以下命令必须在 Ubuntu / Linux 的 Bash 终端中执行，不能直接粘贴到 Windows PowerShell 或 CMD。PowerShell 中的 Windows `sudo` 和 Linux 的 `sudo` 属于不同环境；出现“已在此计算机上禁用 Sudo”时，应先切换终端，无需启用 Windows Sudo。
+The following commands must be run in an Ubuntu / Linux Bash terminal and cannot be pasted directly into Windows PowerShell or CMD. Windows `sudo` in PowerShell and Linux `sudo` run in different environments; if you see "Sudo is disabled on this machine", switch terminals first. There is no need to enable Windows Sudo.
 
-如果在 Windows 上使用 WSL，先在 PowerShell 中查看已安装的发行版并进入 Ubuntu（发行版名称以列表为准）：
+If you use WSL on Windows, first list the installed distributions in PowerShell and enter Ubuntu (use the distribution name shown in the list):
 
 ```powershell
 wsl --list --verbose
 wsl -d Ubuntu
 ```
 
-进入 Ubuntu 后，先用 `cd` 切换到仓库根目录，再执行下方 Bash 命令。Windows 的 `D:\` 盘在默认 WSL 挂载配置下对应 `/mnt/d/`；包含空格的路径需加引号。若尚未安装 Ubuntu / WSL，请先按 [Microsoft WSL 安装说明](https://learn.microsoft.com/windows/wsl/install) 安装。Qt 桌面界面需要可用的图形环境，WSL 的要求参见 [Linux GUI 应用说明](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps)。
+After entering Ubuntu, use `cd` to switch to the repository root, then run the Bash commands below. Under the default WSL mount configuration, the Windows `D:\` drive corresponds to `/mnt/d/`; paths containing spaces must be quoted. If Ubuntu / WSL is not yet installed, follow the [Microsoft WSL installation instructions](https://learn.microsoft.com/windows/wsl/install) first. The Qt desktop interface requires an available graphical environment; for WSL requirements, see the [Linux GUI apps documentation](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps).
 
-如果只想在 Windows 本机运行，请使用上一节的 PowerShell 命令。
+If you only want to run the application natively on Windows, use the PowerShell commands in the previous section.
 
-在 Ubuntu / Linux 的 Bash 中使用发行版依赖：
+To use distribution-provided dependencies in Ubuntu / Linux Bash:
 
 ```bash
 sudo apt-get update
@@ -83,9 +83,9 @@ sudo apt-get install -y build-essential cmake ninja-build pkg-config qt6-base-de
 CAMCALIB_USE_DISTRO_DEPS=1 bash tools/run-project-linux.sh --run
 ```
 
-脚本通过 pkg-config 读取依赖版本，默认输出到 `build/linux/`。将 `--run` 替换为 `--test` 可运行测试，替换为 `--build-only` 可只编译。`CAMCALIB_BUILD_DIR` 和 `CAMCALIB_JOBS` 分别控制输出目录与并行数。
+The script reads dependency versions through pkg-config and outputs to `build/linux/` by default. Replace `--run` with `--test` to run tests, or with `--build-only` to compile only. `CAMCALIB_BUILD_DIR` and `CAMCALIB_JOBS` control the output directory and parallel job count, respectively.
 
-自行安装固定版本依赖时，可使用 `tools/setup-linux.sh`，或通过标准 CMake 命令指定位置：
+When installing fixed dependency versions yourself, use `tools/setup-linux.sh`, or specify their locations through standard CMake commands:
 
 ```bash
 cmake -S . -B build/project -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/path/to/opencv-config -DCMAKE_PREFIX_PATH=/path/to/qt
@@ -93,33 +93,33 @@ cmake --build build/project --parallel 4
 ./build/project/camera_calibration
 ```
 
-### 构建选项
+### Build Options
 
-| CMake 选项 | 默认值 | 用途 |
+| CMake Option | Default | Purpose |
 |---|---|---|
-| `BUILD_TESTING` | `ON` | 构建并注册回归测试 |
-| `CAMCALIB_BUILD_DESKTOP` | `ON` | 构建 Qt 桌面应用 |
-| `CAMCALIB_CORE_EXAMPLES` | `ON` | 构建检测与标定 CLI 示例 |
-| `CAMCALIB_BUILD_DEMO` | `ON` | 构建模拟数据及相关示例/测试 |
-| `CAMCALIB_BUILD_UI_DEMO` | `ON` | 构建独立模拟界面 |
+| `BUILD_TESTING` | `ON` | Build and register regression tests |
+| `CAMCALIB_BUILD_DESKTOP` | `ON` | Build the Qt desktop application |
+| `CAMCALIB_CORE_EXAMPLES` | `ON` | Build detection and calibration CLI examples |
+| `CAMCALIB_BUILD_DEMO` | `ON` | Build mock data and related examples/tests |
+| `CAMCALIB_BUILD_UI_DEMO` | `ON` | Build the standalone mock interface |
 
-模拟程序 `camera_calibration_ui_demo` 使用固定模拟画布和结果，供界面开发使用；正式程序 `camera_calibration` 调用真实标定算法。
+The mock program `camera_calibration_ui_demo` uses a fixed mock canvas and results for interface development; the production program `camera_calibration` calls the actual calibration algorithms.
 
-## 使用方法
+## Usage
 
-1. 导入同一镜头、同一分辨率的图片，或在 Windows 使用 **Add Images → From Camera** 拍摄并导入。
-2. 选择镜头模型、标定板类型、内角点/圆心列数与行数，填写物理间距和单位。
-3. 运行检测，检查点集与图片状态，选择参与标定的图片。棋盘格的行列数指内角点数。
-4. 运行标定，查看内参、畸变参数、逐图误差与姿态，生成去畸变预览。
-5. 导出参数或误差，或保存项目以便重新打开。
+1. Import images taken with the same lens at the same resolution, or use **Add Images → From Camera** on Windows to capture and import images.
+2. Select the lens model, calibration target type, and numbers of inner corner/circle center columns and rows, then enter the physical spacing and unit.
+3. Run detection, check the point sets and image status, and select the images to use for calibration. For checkerboards, the row and column counts refer to inner corners.
+4. Run calibration, inspect intrinsics, distortion parameters, per-image errors, and poses, and generate an undistorted preview.
+5. Export parameters or errors, or save the project to reopen it later.
 
-至少需要 2 张不同姿态的有效视图；两张是最低输入数量，实际采集建议使用更多视图并覆盖不同姿态和图像区域。单次训练 RMS 不能代表独立验证精度。不同分辨率的数据应分别标定。
+At least 3 valid views are required. Actual captures should cover different poses and image regions. The RMS from a single training run does not represent independent validation accuracy. Data at different resolutions should be calibrated separately.
 
-摄像头照片默认保存在工作目录的 `captures/`，也可在采集窗口选择其他位置。采集保持设备输出的原始分辨率；Linux 使用文件导入。
+Camera images are saved to `captures/` in the working directory by default; another location can be selected in the capture window. Capture preserves the original resolution output by the device; on Linux, use file import.
 
-### 命令行与独立算法库
+### Command Line and Standalone Algorithm Library
 
-无需 Qt 时，可独立构建核心库及 CLI：
+When Qt is not needed, build the core library and CLI independently:
 
 ```bash
 cmake -S src/core -B build/core -DCMAKE_BUILD_TYPE=Release -DOpenCV_DIR=/path/to/opencv-config
@@ -131,59 +131,59 @@ calibration_detect_cli <9x6-image>
 calibration_cli <pinhole|fisheye> <cols> <rows> <square-size> <mm|cm|m> <input-directory> <new-output-directory> [field-of-view:0..1] [low|high]
 ```
 
-例如在 Linux 的独立构建中：
+For example, in a standalone build on Linux:
 
 ```bash
 ./build/core/calibration_cli pinhole 9 6 21.4 mm data/pinhole output/pinhole
 ./build/core/calibration_cli fisheye 9 6 21.4 mm data/fisheye/captured output/fisheye 0.5 high
 ```
 
-Windows 对应程序位于 `build/core/Release/`，运行前需将 OpenCV DLL 目录加入 `PATH`。CLI 扫描输入目录第一层的支持图片，输出目录必须尚不存在；输出包含去畸变 PNG 和 `summary.txt`。
+The corresponding Windows executables are located in `build/core/Release/`. Add the OpenCV DLL directory to `PATH` before running them. The CLI scans supported images directly within the input directory, without recursing into subdirectories. The output directory must not already exist; output includes undistorted PNG images and `summary.txt`.
 
-## 目录结构
+## Directory Structure
 
 ```text
 src/
-  contracts/       算法数据类型与 Qt 控制器接口
-  core/            检测、标定求解和去畸变
-  app/             状态模型、后台控制器、误差评估和文件存储
-  ui/              Qt 桌面界面、图像显示与摄像头采集
-  mock/            模拟数据
-  Main.cpp         正式应用入口
-resources/icons/   界面图标
-examples/          算法与模拟数据调用示例
-tests/             自动化回归测试源码
-tools/             构建、依赖安装与环境检查脚本
-data/              拍摄的标定图片
+  contracts/       Algorithm data types and Qt controller interfaces
+  core/            Detection, calibration solving, and undistortion
+  app/             State model, background controller, error evaluation, and file storage
+  ui/              Qt desktop interface, image display, and camera capture
+  mock/            Mock data
+  Main.cpp         Production application entry point
+resources/icons/   Interface icons
+examples/          Examples of algorithm and mock data usage
+tests/             Automated regression test source code
+tools/             Build, dependency installation, and environment check scripts
+data/              Captured calibration images
 ```
 
-## 开发接口与文件格式
+## Development Interfaces and File Formats
 
-`calibration_core` 通过 `src/contracts/CalibrationContracts.hpp` 暴露 `ICalibrationEngine`，使用 `makeCalibrationEngine()` 创建实例。`detect()`、`calibrate()`、`undistort()` 同步执行，以 `Outcome<T>` 返回结果或 `OperationError`，不修改输入、不读写文件。
+`calibration_core` exposes `ICalibrationEngine` through `src/contracts/CalibrationContracts.hpp`; use `makeCalibrationEngine()` to create an instance. `detect()`, `calibrate()`, and `undistort()` execute synchronously, returning results or `OperationError` through `Outcome<T>`, without modifying inputs or reading/writing files.
 
-- 图像坐标使用原图像素，左上为原点，x 向右、y 向下；物点按检测顺序逐行生成。
-- 方格/圆点间距支持 mm、cm、m；算法统一换算为毫米，外参表示标定板到相机的变换 `X_camera = R * X_board + t`。
-- `K` 为 3×3 double 内参矩阵；普通模型 `D=[k1,k2,p1,p2,k3]`，鱼眼 `D=[k1,k2,k3,k4]`，需配套使用对应模型 API。
-- 重投影 RMS 为全部二维点平方距离的均方根，单位 px；总体误差按点数汇总，不直接平均逐图 RMS。
-- 去畸变保持图像尺寸，返回独立缓冲和输出内参 `newK`；视场参数的 pinhole alpha 与 fisheye balance 具有各自的模型含义。
+- Image coordinates use original image pixels, with the origin at the top-left, x pointing right, and y pointing down; object points are generated row by row in detection order.
+- Square/circle spacing supports mm, cm, and m; the algorithms convert all values to millimeters. Extrinsics represent the transformation from the calibration target to the camera: `X_camera = R * X_board + t`.
+- `K` is a 3×3 double-precision intrinsic matrix; the standard model uses `D=[k1,k2,p1,p2,k3]`, and the fisheye model uses `D=[k1,k2,k3,k4]`. Each must be used with its corresponding model API.
+- Reprojection RMS is the root mean square of the Euclidean distances over all 2D points, in px; the overall error is aggregated by point count rather than calculated as a direct average of per-image RMS values.
+- Undistortion preserves image dimensions and returns an independent buffer and output intrinsics `newK`; the field-of-view parameters pinhole alpha and fisheye balance have their respective model-specific meanings.
 
-桌面层由 `ProjectModel` 管理输入和结果状态，`CalibrationController` 调度后台任务，`MainWindow` 通过 `ControllerContract` 发送请求并消费只读快照。任务 ID 和输入修订号用于丢弃过期回调；GUI 更新在主线程进行。
+In the desktop layer, `ProjectModel` manages input and result states, `CalibrationController` schedules background tasks, and `MainWindow` sends requests through `ControllerContract` and consumes read-only snapshots. Task IDs and input revision numbers are used to discard stale callbacks; GUI updates are performed on the main thread.
 
-| 文件 | 用途 |
+| File | Purpose |
 |---|---|
-| YAML | OpenCV 格式的内参、畸变、位姿、观测点、重投影点及误差；可独立读取 |
-| CSV | 逐图误差，列为 `image_id,file_name,path_utf8,model,point_count,rms_px` |
-| `.camcalib.json` | 项目配置、图片引用、检测缓存与有效标定结果 |
+| YAML | OpenCV-format intrinsics, distortion, poses, observed points, reprojected points, and errors; can be read independently |
+| CSV | Per-image errors, with columns `image_id,file_name,path_utf8,model,point_count,rms_px` |
+| `.camcalib.json` | Project configuration, image references, detection cache, and valid calibration results |
 
-项目文件不内嵌原始照片，图片路径尽可能相对项目文件保存；搬移项目时应保持目录关系。恢复时校验图片内容和缓存，输入变化会使对应缓存或结果失效。读取 YAML 用于查看参数，完整会话恢复使用 JSON 项目。字段定义以 `CalibrationSerializer` 和 `ProjectRepository` 为准。
+Project files do not embed original images. Image paths are saved relative to the project file whenever possible; preserve the directory relationships when moving a project. Image contents and caches are validated during restoration, and input changes invalidate the corresponding caches or results. YAML is read to inspect parameters, while JSON projects are used to restore complete sessions. Field definitions are governed by `CalibrationSerializer` and `ProjectRepository`.
 
-## 测试与代码格式
+## Testing and Code Formatting
 
 ```bash
-# 单配置生成器（Ninja / Makefiles）
+# Single-configuration generators (Ninja / Makefiles)
 ctest --test-dir build/project --output-on-failure
-# Visual Studio 多配置生成器
+# Visual Studio multi-configuration generator
 ctest --test-dir build/windows -C Release --output-on-failure
 ```
 
-`tests/core/` 覆盖检测、双模型标定、去畸变、模拟数据和 CLI 流程；`tests/app/` 覆盖项目状态、参数/项目存储、后台界面流程和摄像头文件操作。算法测试使用合成数据，不依赖实体相机；界面测试使用 Qt offscreen 平台。
+`tests/core/` covers detection, calibration for both models, undistortion, mock data, and CLI workflows; `tests/app/` covers project state, parameter/project storage, background UI workflows, and camera file operations. Algorithm tests use synthetic data and do not depend on a physical camera; interface tests use the Qt offscreen platform.
